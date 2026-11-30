@@ -11,16 +11,16 @@ describe('Header', () => {
     useSectionStore.setState({ activeId: null })
   })
 
-  it('메뉴는 각 섹션으로 이동하는 링크 5개여야 합니다', () => {
+  it('메뉴는 각 섹션으로 이동하는 링크 3개여야 합니다', () => {
     render(<Header />)
 
     const nav = screen.getByRole('navigation', { name: '주요 메뉴' })
     const links = within(nav).getAllByRole('link')
 
     expect(links.map(link => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['작업', '#work'],
-      ['경력', '#career'],
-      ['기술', '#stack'],
+      ['대표 작업', '#work'],
+      ['경력 사항', '#career'],
+      ['기술 스택', '#stack'],
     ])
   })
 
@@ -33,7 +33,7 @@ describe('Header', () => {
       useSectionStore.getState().setActiveId(SECTION_ID.CAREER)
     })
     const current = within(nav).getByRole('link', { current: true })
-    expect(current).toHaveTextContent('경력')
+    expect(current).toHaveTextContent('경력 사항')
     expect(current).toHaveClass('header__link--active')
 
     // 연락 섹션은 메뉴에 없어서 아무 메뉴도 표시하지 않는다

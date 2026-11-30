@@ -88,9 +88,9 @@ pnpm preview   # 빌드 결과 미리보기
 | ---- | -------------- | --------------------- | ---------------- | ------------------------------------ |
 | 1    | 첫 화면        | -                     | `Hero`           | `PROFILE`, `INTRO`                   |
 | 2    | 숫자 띠        | -                     | `Stats`          | `STATS`                              |
-| 3    | 대표 작업      | 작업 (`#work`)        | `Work`           | `WORKS`, `MORE_WORKS`                |
-| 4    | 경력           | 경력 (`#career`)      | `Career`         | `CAREER`, `ARCHIVE`(제목 연차는 자동 계산) |
-| 5    | 기술 스택      | 기술 (`#stack`)       | `Stack`          | `STACK`                              |
+| 3    | 대표 작업      | 대표 작업 (`#work`)   | `Work`           | `WORKS`, `MORE_WORKS`                |
+| 4    | 경력           | 경력 사항 (`#career`) | `Career`         | `CAREER`, `ARCHIVE`                  |
+| 5    | 기술 스택      | 기술 스택 (`#stack`)  | `Stack`          | `STACK`                              |
 | 6    | 연락 + 푸터    | - (`#contact`)        | `Contact`        | `PROFILE`(이메일, GitHub·LinkedIn)   |
 
 - **헤더**: 블록 로고(누르면 맨 위로)와 섹션 메뉴. 지금 보는 섹션의 메뉴가 어두운 알약으로 표시됩니다.
