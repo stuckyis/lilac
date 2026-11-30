@@ -35,13 +35,12 @@ describe('MobileMenu', () => {
         .getAllByRole('link')
         .map(link => [link.textContent, link.getAttribute('href')]),
     ).toEqual([
-      ['01작업', '#work'],
-      ['02경력', '#career'],
-      ['03기술', '#stack'],
-      ['04구조', '#behind'],
+      ['01대표 작업', '#work'],
+      ['02경력 사항', '#career'],
+      ['03기술 스택', '#stack'],
     ])
     // 번호는 장식이라 링크 이름에는 들어가지 않는다
-    expect(within(nav).getByRole('link', { name: '작업' })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: '대표 작업' })).toBeInTheDocument()
   })
 
   it('닫기 버튼을 누르면 메뉴가 닫혀야 합니다', () => {
@@ -60,7 +59,7 @@ describe('MobileMenu', () => {
     render(<MobileMenu />)
     const dialog = openMenu()
 
-    fireEvent.click(within(dialog).getByRole('link', { name: '경력' }))
+    fireEvent.click(within(dialog).getByRole('link', { name: '경력 사항' }))
 
     expect(getDialog().open).toBe(false)
     expect(getMenuButton()).toHaveAttribute('aria-expanded', 'false')
@@ -87,7 +86,7 @@ describe('MobileMenu', () => {
     })
 
     const current = within(dialog).getByRole('link', { current: true })
-    expect(current).toHaveAccessibleName('기술')
+    expect(current).toHaveAccessibleName('기술 스택')
     expect(current).toHaveClass('mobile-menu__link--active')
   })
 

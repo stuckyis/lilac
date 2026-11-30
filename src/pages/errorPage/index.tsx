@@ -14,8 +14,8 @@ const NotFoundPage = () => {
         <span className="not-found__label-mark" />
         404 — NOT FOUND
       </p>
-      <h1 className="not-found__title">페이지를 찾을 수 없어요</h1>
-      <p className="not-found__lead">주소가 바뀌었거나 없는 페이지예요. 홈에서 다시 둘러봐 주세요.</p>
+      <h1 className="not-found__title">페이지를 찾을 수 없습니다</h1>
+      <p className="not-found__lead">주소가 바뀌었거나 없는 페이지입니다. 홈에서 다시 둘러봐 주세요.</p>
       <Link to={Menus.Home} className="not-found__home">
         홈으로 돌아가기
       </Link>

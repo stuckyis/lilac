@@ -1,4 +1,4 @@
-import { ARCHIVE, CAREER, CAREER_TITLE } from '@/data/portfolio'
+import { ARCHIVE, CAREER } from '@/data/portfolio'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
@@ -6,10 +6,10 @@ import Career from '.'
 import { formatTenure, getTenureMonths } from './tenure'
 
 describe('Career', () => {
-  it('메뉴의 #career로 이동할 수 있는 경력 영역이어야 합니다', () => {
+  it('메뉴의 #career로 이동할 수 있는 "경력 사항" 영역이어야 합니다', () => {
     render(<Career />)
 
-    expect(screen.getByRole('region', { name: CAREER_TITLE })).toHaveAttribute('id', 'career')
+    expect(screen.getByRole('region', { name: '경력 사항' })).toHaveAttribute('id', 'career')
   })
 
   it('경력을 오래된 순서의 목록으로, 회사는 제목(h3)으로 보여줘야 합니다', () => {

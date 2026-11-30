@@ -13,11 +13,7 @@ const Stack = () => {
 
       <ul className="stack__groups" role="list">
         {STACK.map(group => (
-          <li key={group.label} ref={reveal} className="stack__card">
-            {/* 영문 라벨은 한글 제목과 같은 뜻의 장식이라 스크린리더는 제목만 읽는다 */}
-            <p className="stack__label" aria-hidden>
-              {group.label}
-            </p>
+          <li key={group.title} ref={reveal} className="stack__card">
             <h3 className="stack__title">{group.title}</h3>
 
             <ul className="stack__items" role="list">
