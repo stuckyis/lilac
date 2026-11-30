@@ -361,11 +361,6 @@ $hero-layouts-mobile: (
 
     @include mobile {
       font-size: 16px;
-
-      // 두 문장을 한 문단으로 이어 보여준다 (줄 끝 띄어쓰기는 renderLines가 남긴다)
-      br {
-        display: none;
-      }
     }
   }
 

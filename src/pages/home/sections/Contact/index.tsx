@@ -15,12 +15,12 @@ const Contact = () => {
       <div ref={reveal} className="contact__inner">
         <p className="contact__label" aria-hidden>
           <span className="contact__mark" />
-          05 — CONTACT
+          04 — CONTACT
         </p>
         <h2 id="contact-title" className="contact__title" lang="en">
           Thanks for stopping by.
         </h2>
-        <p className="contact__lead">제 포트폴리오를 끝까지 봐 주셔서 감사해요.</p>
+        <p className="contact__lead">제 포트폴리오를 끝까지 봐 주셔서 감사합니다.</p>
 
         <a className="contact__email" href={`mailto:${PROFILE.email}`}>
           <MailIcon size={22} />

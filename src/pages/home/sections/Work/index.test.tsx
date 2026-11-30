@@ -32,12 +32,12 @@ describe('Work', () => {
     const panel = getPanel()
     expect(panel).toHaveAttribute('aria-labelledby', tabs[0].id)
     expect(within(panel).getByText(WORKS[0].summary)).toBeInTheDocument()
-    // 맡은 일·기술 목록은 내용이 있을 때만 있다 (아직 받지 못한 작업은 비어 있을 수 있다)
+    // 담당 업무·기술 목록은 내용이 있을 때만 있다 (아직 받지 못한 작업은 비어 있을 수 있다)
     const countItems = (name: string) => {
       const list = within(panel).queryByRole('list', { name })
       return list ? within(list).getAllByRole('listitem').length : 0
     }
-    expect(countItems('맡은 일')).toBe(WORKS[0].tasks?.length ?? 0)
+    expect(countItems('담당 업무')).toBe(WORKS[0].tasks?.length ?? 0)
     expect(countItems('사용 기술')).toBe(WORKS[0].tags.length)
   })
 
@@ -108,7 +108,7 @@ describe('Work (1024px 미만)', () => {
     render(<Work />)
 
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
-    expect(screen.getByText('제목을 누르면 자세히 보여요')).toBeInTheDocument()
+    expect(screen.getByText('제목을 누르면 자세히 보입니다')).toBeInTheDocument()
 
     const buttons = getAccordionButtons()
     expect(buttons).toHaveLength(WORKS.length)
@@ -120,8 +120,10 @@ describe('Work (1024px 미만)', () => {
     expect(getOpenPanels()).toHaveLength(1)
     expect(buttons[0]).toHaveAttribute('aria-controls', panel.id)
     expect(within(panel).getByText(WORKS[0].summary)).toBeInTheDocument()
-    // 회사·기간은 제목 줄에 있어서 상세에서는 역할·팀만 보여준다
-    expect(within(panel).getByText([WORKS[0].role, WORKS[0].team].filter(Boolean).join(' · '))).toBeInTheDocument()
+    // 아코디언 상세도 PC와 같은 이력서 형식이다. 화면 글자는 줄바꿈 없는 공백도 일반 공백으로 읽혀서 맞춰 비교한다
+    const rows = [...panel.querySelectorAll('.work-detail__row')].map(row => row.textContent?.replace(/\s+/g, ' '))
+    expect(rows[0]).toBe(`프로젝트명:${WORKS[0].title}`)
+    expect(rows[1]).toBe(`일정:${WORKS[0].period}`)
   })
 
   it('샘플 화면은 PC용이라, 샘플이 있는 작업을 펼쳐도 "샘플 화면 보기" 링크가 없어야 합니다', async () => {

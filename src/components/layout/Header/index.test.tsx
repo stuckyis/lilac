@@ -21,7 +21,6 @@ describe('Header', () => {
       ['작업', '#work'],
       ['경력', '#career'],
       ['기술', '#stack'],
-      ['구조', '#behind'],
     ])
   })
 

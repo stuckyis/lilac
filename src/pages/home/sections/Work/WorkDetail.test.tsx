@@ -10,8 +10,7 @@ const FULL_WORK: Work = {
   title: '전부 있는 작업',
   company: '회사',
   period: '2024',
-  role: '프론트엔드',
-  team: '6명 팀',
+  team: 'FE 1 (본인)',
   summary: '요약 한 줄',
   tasks: ['공통 컴포넌트 개발', '개발 환경 구축'],
   metrics: [
@@ -30,7 +29,6 @@ const MINIMAL_WORK: Work = {
   title: '최소 작업',
   company: '회사',
   period: '2024',
-  role: '프론트엔드',
   summary: '요약 한 줄',
   tags: ['Vue'],
   tone: TONE.MINT,
@@ -40,9 +38,11 @@ describe('WorkDetail', () => {
   it('팀, 맡은 일, 성과 수치, 케이스 스터디 링크가 있으면 모두 보여줘야 합니다', () => {
     render(<WorkDetail work={FULL_WORK} />)
 
-    expect(screen.getByText('회사 · 2024 · 프론트엔드 · 6명 팀')).toBeInTheDocument()
+    // 이력서 경력 사항과 같은 "라벨: 값" 줄
+    const rows = [...document.querySelectorAll('.work-detail__row')].map(row => row.textContent)
+    expect(rows).toEqual(['프로젝트명:전부 있는 작업', '일정:2024', '인원:FE 1 (본인)', '설명:요약 한 줄'])
     expect(
-      within(screen.getByRole('list', { name: '맡은 일' }))
+      within(screen.getByRole('list', { name: '담당 업무' }))
         .getAllByRole('listitem')
         .map(item => item.textContent),
     ).toEqual(FULL_WORK.tasks)
@@ -71,6 +71,15 @@ describe('WorkDetail', () => {
     expect(screen.getByRole('link', { name: '케이스 스터디 보기 (새 창에서 열림)' })).toBeInTheDocument()
   })
 
+  it('서비스 주소가 있으면 새 창으로 여는 "화면 보기" 링크를 보여줘야 합니다 (좁은 화면에서도)', () => {
+    render(<WorkDetail work={{ ...MINIMAL_WORK, siteUrl: 'https://example.com/' }} showSample={false} />)
+
+    const site = screen.getByRole('link', { name: '화면 보기 (새 창에서 열림)' })
+    expect(site).toHaveAttribute('href', 'https://example.com/')
+    expect(site).toHaveAttribute('target', '_blank')
+    expect(site).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
   it('사용 기술이 비어 있으면 기술 목록을 그리지 않아야 합니다', () => {
     render(<WorkDetail work={{ ...MINIMAL_WORK, tags: [] }} />)
 
@@ -80,9 +89,11 @@ describe('WorkDetail', () => {
   it('없는 항목은 빈 칸 없이 숨겨야 합니다 (지어낸 숫자를 넣지 않아도 되게)', () => {
     const { container } = render(<WorkDetail work={MINIMAL_WORK} />)
 
-    // 팀이 없으면 구분점(·)도 남기지 않는다
-    expect(screen.getByText('회사 · 2024 · 프론트엔드')).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: '맡은 일' })).not.toBeInTheDocument()
+    // 인원이 없으면 인원 줄을, 담당 업무가 없으면 "담당 업무:"와 목록을 그리지 않는다
+    const rows = [...container.querySelectorAll('.work-detail__row')].map(row => row.textContent)
+    expect(rows).toEqual(['프로젝트명:최소 작업', '일정:2024', '설명:요약 한 줄'])
+    expect(screen.queryByRole('list', { name: '담당 업무' })).not.toBeInTheDocument()
+    expect(screen.queryByText('담당 업무:')).not.toBeInTheDocument()
     expect(container.querySelector('.work-detail__metrics')).toBeNull()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })

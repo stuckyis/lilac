@@ -1,4 +1,4 @@
-import type { BehindVisual, Tone } from './const'
+import type { Tone } from './const'
 
 /** 외부 프로필 링크 */
 export interface SocialLinks {
@@ -46,14 +46,6 @@ export interface Stat {
   label: string
 }
 
-/** 출시에 참여한 제품 (제품 로고 띠) */
-export interface Product {
-  name: string
-  /** 로고 이미지 주소. 없으면 tone 색의 네모를 대신 보여준다 */
-  logoUrl?: string
-  tone: Tone
-}
-
 /** 수치 하나 (대표 작업 성과, 첫 화면 지표 패널). 설명은 수치 뒤에 이어 읽히도록 쓴다 (예: '+32%' + '전환율 개선') */
 export interface Metric {
   value: string
@@ -66,13 +58,13 @@ export interface Work {
   id: string
   title: string
   company: string
+  /** 일정 (예: '2026.03 ~ 2026.07') */
   period: string
-  role: string
-  /** 팀 규모 (예: '6명 팀'). 모르면 비워 둔다 */
+  /** 인원. PL 등 맡은 역할도 함께 적는다 (예: 'FE 1 (본인, PL 겸임), BE 1'). 모르면 비워 둔다 */
   team?: string
   /** 무엇을, 누구를 위해 만들었는지 한 줄 */
   summary: string
-  /** 맡은 일 (2~4개). 요약 아래에 목록으로 보여준다 */
+  /** 맡은 일. 이력서 담당 업무와 같은 문구를 쓴다 (보통 2~4개, 이력서와 맞춘 작업은 6~7개). 요약 아래에 목록으로 보여준다 */
   tasks?: string[]
   /** 성과 수치 2개. 실제 숫자가 없으면 비워 둔다 (성과 칸을 그리지 않는다) */
   metrics?: [Metric, Metric]
@@ -86,6 +78,8 @@ export interface Work {
   caseUrl?: string
   /** 직접 눌러 볼 수 있는 샘플 화면 주소(public/samples/). 있을 때만 "샘플 화면 보기" 버튼을 보여준다 */
   sampleUrl?: string
+  /** 지금 운영 중인 실제 서비스 주소. 있을 때만 "화면 보기" 버튼(새 창)을 보여준다. 샘플과 달리 좁은 화면에서도 보인다 */
+  siteUrl?: string
 }
 
 /** 그 밖의 작업 (카드) */
@@ -137,16 +131,4 @@ export interface StackGroup {
   /** 아이콘 칸 색 */
   tone: Tone
   items: StackItem[]
-}
-
-/** "이 화면의 구조" 카드 하나: 이 사이트를 어떻게 만들었는지 */
-export interface BehindNote {
-  /** 영문 라벨 (예: 'DESIGN') */
-  label: string
-  title: string
-  description: string
-  /** 위쪽 그림 바탕색 */
-  tone: Tone
-  /** 위쪽 그림 종류 */
-  visual: BehindVisual
 }

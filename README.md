@@ -88,17 +88,15 @@ pnpm preview   # 빌드 결과 미리보기
 | ---- | -------------- | --------------------- | ---------------- | ------------------------------------ |
 | 1    | 첫 화면        | -                     | `Hero`           | `PROFILE`, `INTRO`                   |
 | 2    | 숫자 띠        | -                     | `Stats`          | `STATS`                              |
-| 3    | 제품 로고 띠   | -                     | `ProductMarquee` | `PRODUCTS`                           |
-| 4    | 대표 작업      | 작업 (`#work`)        | `Work`           | `WORKS`, `MORE_WORKS`                |
-| 5    | 경력           | 경력 (`#career`)      | `Career`         | `CAREER_TITLE`, `CAREER`, `ARCHIVE`  |
-| 6    | 기술 스택      | 기술 (`#stack`)       | `Stack`          | `STACK`                              |
-| 7    | 이 화면의 구조 | 구조 (`#behind`)      | `Behind`         | `BEHIND_NOTES`                       |
-| 8    | 연락 + 푸터    | - (`#contact`)        | `Contact`        | `PROFILE`(이메일, GitHub·LinkedIn)   |
+| 3    | 대표 작업      | 작업 (`#work`)        | `Work`           | `WORKS`, `MORE_WORKS`                |
+| 4    | 경력           | 경력 (`#career`)      | `Career`         | `CAREER_TITLE`, `CAREER`, `ARCHIVE`  |
+| 5    | 기술 스택      | 기술 (`#stack`)       | `Stack`          | `STACK`                              |
+| 6    | 연락 + 푸터    | - (`#contact`)        | `Contact`        | `PROFILE`(이메일, GitHub·LinkedIn)   |
 
 - **헤더**: 블록 로고(누르면 맨 위로)와 섹션 메뉴. 지금 보는 섹션의 메뉴가 어두운 알약으로 표시됩니다.
 - **404**: 없는 주소로 들어오면 한 칸이 빠진 블록 마크와 "홈으로 돌아가기"를 보여줍니다.
 - 화면 폭에 따라 세 가지로 보여줍니다. PC(1024px 이상, 1440px 기준), 태블릿(768~1023px), 모바일(768px 미만, 390px 기준. 320px까지 확인)
-  - 1024px 미만: 헤더 메뉴가 메뉴 버튼 + 펼침 메뉴로, 대표 작업이 탭에서 아코디언으로, 경력이 세로 타임라인으로, "이 화면의 구조"가 1열 카드(태블릿은 그림이 왼쪽)로 바뀝니다.
+  - 1024px 미만: 헤더 메뉴가 메뉴 버튼 + 펼침 메뉴로, 대표 작업이 탭에서 아코디언으로, 경력이 세로 타임라인으로 바뀝니다.
   - 768px 미만: 섹션마다 모바일 시안의 크기·배치를 씁니다(카드 세로 쌓기 등). "그 밖의 작업"도 1열로 쌓습니다.
   - 가로로 넘기는 카드 줄은 두지 않습니다. 어느 폭에서나 페이지는 세로로만 스크롤됩니다.
 
@@ -108,7 +106,7 @@ pnpm preview   # 빌드 결과 미리보기
 | ----------------------------- | ----------------------------------------------------------------------- |
 | 화면에 보이는 내용            | `src/data/portfolio.ts`                                                 |
 | 브라우저 탭 제목, 검색·공유 미리보기 | `src/data/site.ts` (`title`, `description`, `url`)              |
-| 사진·로고·작업 캡처           | `public/images/`에 파일을 넣고 `portfolio.ts`에 주소를 적는다           |
+| 사진·작업 캡처                | `public/images/`에 파일을 넣고 `portfolio.ts`에 주소를 적는다           |
 | 파비콘, 공유 미리보기 이미지  | `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og-image.png` |
 
 - **내용**: `portfolio.ts`만 고치면 화면에 반영됩니다. 이력서·포트폴리오 내용이 들어 있습니다. 각 칸의 뜻과 예시는 `src/data/type.ts`의 주석에 있습니다.
@@ -116,12 +114,14 @@ pnpm preview   # 빌드 결과 미리보기
   - `url`에 배포 주소(예: `https://example.com`)를 적으면 공유 이미지(`og-image.png`)와 주소 태그도 들어갑니다. 비워 두면 넣지 않습니다.
   - 이름을 바꾸면 `portfolio.ts`의 `PROFILE.name`과 `site.ts`를 함께 고칩니다.
 - **이미지**: `public/images/profile.jpg`에 넣었다면 `'/images/profile.jpg'`처럼 적습니다. 비워 두면 색 칸(`tone`)이나 자리표시 원이 대신 보입니다.
-  - 프로필 사진 `PROFILE.photoUrl`, 제품 로고 `PRODUCTS[].logoUrl`, 대표 작업 캡처 `WORKS[].imageUrl`, 그 밖의 작업 `MORE_WORKS[].imageUrl`
+  - 프로필 사진 `PROFILE.photoUrl`, 대표 작업 캡처 `WORKS[].imageUrl`, 그 밖의 작업 `MORE_WORKS[].imageUrl`
   - 작업 캡처는 `public/images/works/`에 WebP로 넣었습니다. 칸보다 세로로 긴 캡처는 위쪽(메뉴·제목)을 남기고 아래가 잘립니다.
 - **링크**: 케이스 스터디(`WORKS[].caseUrl`)와 그 밖의 작업(`MORE_WORKS[].url`)은 주소를 적었을 때만 버튼·링크가 됩니다.
-- **샘플 화면**: 직접 눌러 볼 수 있는 HTML 샘플은 `public/samples/`에 그대로 넣고, `WORKS[].sampleUrl`에 주소(예: `'/samples/visang-live-viewer.html'`)를 적으면 상세에 "샘플 화면 보기" 버튼(새 탭)이 생깁니다. 샘플은 PC 화면으로 만든 작업이라, 버튼은 1024px 이상(탭 화면)에서만 보이고 그보다 좁은 화면(아코디언)에서는 숨깁니다. 지금 샘플은 Ostream for NCP, 비상교육 온리원, CJ ENM AICBP(하이라이트 숏츠 6개 화면) 세 개이고, 더미 데이터만 씁니다.
+- **화면 보기**: 지금 운영 중인 실제 서비스는 `WORKS[].siteUrl`에 주소를 적으면 상세에 "화면 보기" 버튼(새 창)이 생깁니다. 샘플 화면과 달리 좁은 화면에서도 보입니다. 지금은 SPOTV NOW(`https://spotvnow.co.kr/`), SPOTV ASIA(`https://www.spotvasia.com/`) 두 개입니다.
+- **샘플 화면**: 직접 눌러 볼 수 있는 HTML 샘플은 `public/samples/`에 그대로 넣고, `WORKS[].sampleUrl`에 주소(예: `'/samples/visang-live-viewer.html'`)를 적으면 상세에 "샘플 화면 보기" 버튼(새 탭)이 생깁니다. 샘플은 PC 화면으로 만든 작업이라, 버튼은 1024px 이상(탭 화면)에서만 보이고 그보다 좁은 화면(아코디언)에서는 숨깁니다. 지금 샘플은 NCP향 통합 미디어 서비스, 비상교육 온리원, CJ ENM AICBP(하이라이트 숏츠 6개 화면) 세 개이고, 더미 데이터만 씁니다.
 - **경력**: `CAREER[]`의 `start`·`end`에 입사·퇴사 달을 `'2013.10'`처럼 적습니다(`end`가 없으면 지금 다니는 곳). 재직 기간("6년", "1년 9개월")은 시작 달과 끝 달을 모두 넣어 계산해 보여주고, 지금 다니는 곳은 이번 달까지 셉니다. 타임라인 칸 폭(세로 타임라인은 칸 높이)도 재직 개월 수에 비례합니다.
-- **없으면 숨는 칸**: 대표 작업의 팀 규모(`team`)·맡은 일(`tasks`)·성과 수치(`metrics`)와 기술의 사용 연수(`STACK[].items[].years`)는 적었을 때만 보입니다. 모르는 숫자를 지어내 채우지 않아도 됩니다.
+- **대표 작업 상세**: 이력서 경력 사항과 같은 형식으로 보여줍니다. "프로젝트명(`title`) / 일정(`period`, `'2026.03 ~ 2026.07'`) / 인원(`team`, PL 등 역할도 함께) / 설명(`summary`)" 줄 다음에 "담당 업무:"와 `-` 목록(`tasks`)이 옵니다.
+- **없으면 숨는 칸**: 대표 작업의 인원(`team`)·담당 업무(`tasks`)·성과 수치(`metrics`)와 기술의 사용 연수(`STACK[].items[].years`)는 적었을 때만 보입니다. 모르는 숫자를 지어내 채우지 않아도 됩니다.
 - **색 칸**: `tone`에 `TONE.LILAC`처럼 색 이름을 적습니다(`src/data/const.ts`). 실제 색은 `src/styles/variables.scss`의 `$tones`에 있습니다.
 - **푸터**: 연락 섹션 아래에 올해 연도와 영문 이름(`PROFILE.nameEn`)을 보여줍니다.
 

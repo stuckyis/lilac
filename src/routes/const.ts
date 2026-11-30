@@ -7,7 +7,6 @@ export const SECTION_ID = {
   WORK: 'work',
   CAREER: 'career',
   STACK: 'stack',
-  BEHIND: 'behind',
   CONTACT: 'contact',
 } as const
 

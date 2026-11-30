@@ -1,10 +1,8 @@
 import useActiveSection from '@/hooks/useActiveSection'
 import { SECTION_IDS } from '@/routes/const'
-import Behind from './sections/Behind'
 import Career from './sections/Career'
 import Contact from './sections/Contact'
 import Hero from './sections/Hero'
-import ProductMarquee from './sections/ProductMarquee'
 import Stack from './sections/Stack'
 import Stats from './sections/Stats'
 import Work from './sections/Work'
@@ -18,11 +16,9 @@ const Home = () => {
     <>
       <Hero />
       <Stats />
-      <ProductMarquee />
       <Work />
       <Career />
       <Stack />
-      <Behind />
       <Contact />
     </>
   )

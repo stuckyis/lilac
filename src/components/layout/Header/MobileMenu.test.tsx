@@ -38,7 +38,6 @@ describe('MobileMenu', () => {
       ['01작업', '#work'],
       ['02경력', '#career'],
       ['03기술', '#stack'],
-      ['04구조', '#behind'],
     ])
     // 번호는 장식이라 링크 이름에는 들어가지 않는다
     expect(within(nav).getByRole('link', { name: '작업' })).toBeInTheDocument()

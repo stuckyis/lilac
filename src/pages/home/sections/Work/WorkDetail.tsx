@@ -6,18 +6,21 @@ import clsx from 'clsx'
 
 interface WorkDetailProps {
   work: Work
-  /** 회사·기간을 보여줄지. 아코디언은 제목 줄에 이미 있어서 뺀다 */
-  showPlace?: boolean
   /** "샘플 화면 보기"를 보여줄지. 샘플은 PC 화면으로 만든 작업이라 아코디언(좁은 화면)에서는 뺀다 */
   showSample?: boolean
 }
 
 /**
- * 대표 작업 상세: 썸네일, 회사·기간·역할·팀, 요약, 맡은 일, 성과 수치, 기술, 샘플 화면·케이스 스터디. 탭 패널(PC)과 아코디언(좁은 화면)이 같이 쓴다.
- * 팀·맡은 일·성과 수치·기술·샘플 화면·케이스 스터디는 데이터에 있을 때만 보여준다.
+ * 대표 작업 상세: 썸네일 아래에 이력서 경력 사항과 같은 형식(프로젝트명·일정·인원·설명, 담당 업무 목록)으로 쓰고, 성과 수치·기술·샘플 화면·케이스 스터디를 붙인다.
+ * 탭 패널(PC)과 아코디언(좁은 화면)이 같이 쓴다. 인원·담당 업무·성과 수치·기술·샘플 화면·케이스 스터디는 데이터에 있을 때만 보여준다.
  */
-const WorkDetail = ({ work, showPlace = true, showSample = true }: WorkDetailProps) => {
-  const meta = (showPlace ? [work.company, work.period, work.role, work.team] : [work.role, work.team]).filter(Boolean)
+const WorkDetail = ({ work, showSample = true }: WorkDetailProps) => {
+  const rows = [
+    ['프로젝트명', work.title],
+    ['일정', work.period],
+    ['인원', work.team],
+    ['설명', work.summary],
+  ].filter(([, value]) => value)
 
   return (
     <div className="work-detail">
@@ -34,17 +37,28 @@ const WorkDetail = ({ work, showPlace = true, showSample = true }: WorkDetailPro
       </div>
 
       <div className="work-detail__body">
-        <p className="work-detail__meta">{meta.join(' · ')}</p>
-        <p className="work-detail__summary">{work.summary}</p>
+        <dl className="work-detail__info">
+          {rows.map(([label, value]) => (
+            <div key={label} className="work-detail__row">
+              <dt>{label}:</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
 
         {work.tasks && (
-          <ul className="work-detail__tasks" role="list" aria-label="맡은 일">
-            {work.tasks.map(task => (
-              <li key={task} className="work-detail__task">
-                {task}
-              </li>
-            ))}
-          </ul>
+          <div className="work-detail__duties">
+            <p className="work-detail__duties-title" aria-hidden>
+              담당 업무:
+            </p>
+            <ul className="work-detail__tasks" role="list" aria-label="담당 업무">
+              {work.tasks.map(task => (
+                <li key={task} className="work-detail__task">
+                  {task}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {work.metrics && (
@@ -71,6 +85,13 @@ const WorkDetail = ({ work, showPlace = true, showSample = true }: WorkDetailPro
         {showSample && work.sampleUrl && (
           <a className="work-detail__link" href={work.sampleUrl} target="_blank" rel="noopener noreferrer">
             샘플 화면 보기 <span className="visually-hidden">(새 창에서 열림)</span>
+            <ArrowRightIcon size={18} />
+          </a>
+        )}
+
+        {work.siteUrl && (
+          <a className="work-detail__link" href={work.siteUrl} target="_blank" rel="noopener noreferrer">
+            화면 보기 <span className="visually-hidden">(새 창에서 열림)</span>
             <ArrowRightIcon size={18} />
           </a>
         )}

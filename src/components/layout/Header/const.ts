@@ -8,5 +8,4 @@ export const NAV_ITEMS = [
   { id: SECTION_ID.WORK, label: '작업' },
   { id: SECTION_ID.CAREER, label: '경력' },
   { id: SECTION_ID.STACK, label: '기술' },
-  { id: SECTION_ID.BEHIND, label: '구조' },
 ] as const
