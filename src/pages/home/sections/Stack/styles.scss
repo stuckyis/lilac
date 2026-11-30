@@ -50,15 +50,6 @@
     }
   }
 
-  &__label {
-    @include mono-label(12px, 0.06em);
-    color: $color-accent;
-
-    @include mobile {
-      font-size: 11px;
-    }
-  }
-
   &__title {
     font-size: 20px;
     font-weight: $font-weight-bold;

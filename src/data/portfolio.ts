@@ -212,9 +212,6 @@ export const MORE_WORKS: MoreWork[] = [
   { title: 'KT Sat GNOC 운용지원시스템', company: '트리포스', year: '2016', tone: TONE.BUTTER_SOFT, imageUrl: '/images/works/kt-sat-gnoc.webp' },
 ]
 
-/** 경력 섹션 제목. 연차가 바뀌면 함께 고친다 (회사별 재직 기간의 합, 2026.10 기준 12년 2개월) */
-export const CAREER_TITLE = '12년의 경력'
-
 /**
  * 경력 타임라인. 오래된 곳부터 적는다. 퇴사한 달(end)이 없는 곳이 지금 다니는 곳이다.
  * 재직 기간은 입사·퇴사 달로 계산해 보여주고, 타임라인 칸 폭(블록 사이 선 길이)도 재직 기간에 맞춘다.
@@ -242,51 +239,52 @@ export const ARCHIVE: ArchiveItem[] = [
 ]
 
 /**
- * 기술 스택. 분야 4개를 기준으로 디자인했다 (분류는 포트폴리오의 사용 기술을 따른다).
+ * 기술 스택. 분야 4개를 기준으로 디자인했다 (분야와 기술은 사용자가 정한 목록, 2026-12-01).
  * 사용 연수(years)는 넣지 않는다 (사용자 결정 2026-10-26). 칸은 남아 있어서 적으면 이름 옆에 보인다.
  */
 export const STACK: StackGroup[] = [
   {
-    label: 'FRAMEWORK',
     title: '프레임워크',
     tone: TONE.LILAC,
     items: [
+      { name: 'Node.js', short: 'No' },
       { name: 'React.js', short: 'Re' },
       { name: 'Next.js', short: 'Nj' },
-      { name: 'Vue 2', short: 'Vu' },
+      { name: 'Vue.js', short: 'Vu' },
     ],
   },
   {
-    label: 'LANGUAGE · STYLE',
-    title: '언어 · 스타일',
+    title: '언어 및 스타일',
     tone: TONE.MINT,
     items: [
+      { name: 'JavaScript ES6', short: 'JS' },
       { name: 'TypeScript', short: 'TS' },
-      { name: 'JavaScript', short: 'JS' },
-      { name: 'SCSS', short: 'Sc' },
+      { name: 'CSS3 (LESS/SCSS)', short: 'Cs' },
       { name: 'Tailwind CSS', short: 'Tw' },
-      { name: 'CSS', short: 'Cs' },
+      { name: 'Storybook', short: 'Sb' },
     ],
   },
   {
-    label: 'STATE · DATA',
-    title: '상태 관리',
+    title: '플레이어',
     tone: TONE.BUTTER,
     items: [
-      { name: 'TanStack Query', short: 'TQ' },
-      { name: 'Recoil', short: 'Rc' },
-      { name: 'Zustand', short: 'Zu' },
+      { name: 'hls.js', short: 'Hl' },
+      { name: 'dash.js', short: 'Da' },
+      { name: 'video.js', short: 'Vj' },
+      { name: 'shaka-player.js', short: 'Sh' },
     ],
   },
   {
-    label: 'BUILD · PACKAGE',
-    title: '빌드 · 패키지',
+    title: '인프라',
     tone: TONE.PEACH,
     items: [
-      { name: 'Webpack', short: 'Wp' },
-      { name: 'Vite', short: 'Vi' },
-      { name: 'npm', short: 'np' },
-      { name: 'pnpm', short: 'pn' },
+      { name: 'AWS MediaLive', short: 'ML' },
+      { name: 'AWS MediaPackage', short: 'MP' },
+      { name: 'AWS MediaConvert', short: 'MC' },
+      { name: 'NCP', short: 'NC' },
+      { name: 'Amazon S3', short: 'S3' },
+      { name: 'Nginx', short: 'Nx' },
+      { name: 'PM2', short: 'PM' },
     ],
   },
 ]

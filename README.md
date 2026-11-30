@@ -89,7 +89,7 @@ pnpm preview   # 빌드 결과 미리보기
 | 1    | 첫 화면        | -                     | `Hero`           | `PROFILE`, `INTRO`                   |
 | 2    | 숫자 띠        | -                     | `Stats`          | `STATS`                              |
 | 3    | 대표 작업      | 작업 (`#work`)        | `Work`           | `WORKS`, `MORE_WORKS`                |
-| 4    | 경력           | 경력 (`#career`)      | `Career`         | `CAREER_TITLE`, `CAREER`, `ARCHIVE`  |
+| 4    | 경력           | 경력 (`#career`)      | `Career`         | `CAREER`, `ARCHIVE`(제목 연차는 자동 계산) |
 | 5    | 기술 스택      | 기술 (`#stack`)       | `Stack`          | `STACK`                              |
 | 6    | 연락 + 푸터    | - (`#contact`)        | `Contact`        | `PROFILE`(이메일, GitHub·LinkedIn)   |
 
@@ -120,7 +120,7 @@ pnpm preview   # 빌드 결과 미리보기
 - **화면 보기**: 지금 운영 중인 실제 서비스는 `WORKS[].siteUrl`에 주소를 적으면 상세에 "화면 보기" 버튼(새 창)이 생깁니다. 샘플 화면과 달리 좁은 화면에서도 보입니다. 지금은 SPOTV NOW(`https://spotvnow.co.kr/`), SPOTV ASIA(`https://www.spotvasia.com/`) 두 개입니다.
 - **샘플 화면**: 직접 눌러 볼 수 있는 HTML 샘플은 `public/samples/`에 그대로 넣고, `WORKS[].sampleUrl`에 주소(예: `'/samples/visang-live-viewer.html'`)를 적으면 상세에 "샘플 화면 보기" 버튼(새 탭)이 생깁니다. 샘플은 PC 화면으로 만든 작업이라, 버튼은 1024px 이상(탭 화면)에서만 보이고 그보다 좁은 화면(아코디언)에서는 숨깁니다. 지금 샘플은 NCP향 통합 미디어 서비스, 비상교육 온리원, CJ ENM AICBP(하이라이트 숏츠 6개 화면) 세 개이고, 더미 데이터만 씁니다.
 - **경력**: `CAREER[]`의 `start`·`end`에 입사·퇴사 달을 `'2013.10'`처럼 적습니다(`end`가 없으면 지금 다니는 곳). 재직 기간("6년", "1년 9개월")은 시작 달과 끝 달을 모두 넣어 계산해 보여주고, 지금 다니는 곳은 이번 달까지 셉니다. 타임라인 칸 폭(세로 타임라인은 칸 높이)도 재직 개월 수에 비례합니다.
-- **대표 작업 상세**: 이력서 경력 사항과 같은 형식으로 보여줍니다. "프로젝트명(`title`) / 일정(`period`, `'2026.03 ~ 2026.07'`) / 인원(`team`, PL 등 역할도 함께) / 설명(`summary`)" 줄 다음에 "담당 업무:"와 `-` 목록(`tasks`)이 옵니다.
+- **대표 작업 상세**: 이력서 경력 사항과 같은 형식으로 보여줍니다. "일정(`period`, `'2026.03 ~ 2026.07'`) / 인원(`team`, PL 등 역할도 함께) / 설명(`summary`)" 줄 다음에 "담당 업무:"와 `-` 목록(`tasks`)이 옵니다. 프로젝트명(`title`)은 목록 제목에, 회사(`company`)는 제목 옆에 있어서 상세에서는 뺍니다(일정도 목록에서는 뺍니다).
 - **없으면 숨는 칸**: 대표 작업의 인원(`team`)·담당 업무(`tasks`)·성과 수치(`metrics`)와 기술의 사용 연수(`STACK[].items[].years`)는 적었을 때만 보입니다. 모르는 숫자를 지어내 채우지 않아도 됩니다.
 - **색 칸**: `tone`에 `TONE.LILAC`처럼 색 이름을 적습니다(`src/data/const.ts`). 실제 색은 `src/styles/variables.scss`의 `$tones`에 있습니다.
 - **푸터**: 연락 섹션 아래에 올해 연도와 영문 이름(`PROFILE.nameEn`)을 보여줍니다.

@@ -66,10 +66,8 @@ const WorkTabs = ({ activeId, onSelect }: WorkTabsProps) => {
               <span className="work__tab-no" aria-hidden>
                 {toOrderNumber(index)}
               </span>
-              <span className="work__tab-title">{work.title}</span>{' '}
-              <span className="work__tab-meta">
-                {work.company} · {work.period}
-              </span>
+              {/* 일정은 상세의 "일정:" 줄에 있어서 제목 옆에는 회사만 둔다 */}
+              <span className="work__tab-title">{work.title}</span> <span className="work__tab-meta">{work.company}</span>
             </button>
           )
         })}

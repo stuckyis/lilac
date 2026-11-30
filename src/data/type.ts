@@ -124,9 +124,7 @@ export interface StackItem {
 
 /** 기술 분야 카드 */
 export interface StackGroup {
-  /** 영문 라벨 (예: 'STATE · DATA') */
-  label: string
-  /** 한글 제목 (예: '상태 · 데이터') */
+  /** 분야 제목 (예: '플레이어') */
   title: string
   /** 아이콘 칸 색 */
   tone: Tone

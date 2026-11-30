@@ -1,15 +1,32 @@
-import { ARCHIVE, CAREER, CAREER_TITLE } from '@/data/portfolio'
+import { ARCHIVE, CAREER } from '@/data/portfolio'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import Career from '.'
 import { formatTenure, getTenureMonths } from './tenure'
 
 describe('Career', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('메뉴의 #career로 이동할 수 있는 경력 영역이어야 합니다', () => {
     render(<Career />)
 
-    expect(screen.getByRole('region', { name: CAREER_TITLE })).toHaveAttribute('id', 'career')
+    expect(screen.getByRole('region', { name: /^\d+년의 경력$/ })).toHaveAttribute('id', 'career')
+  })
+
+  it('제목의 연차는 재직 기간의 합으로 계산해서 해가 지나면 저절로 늘어나야 합니다', () => {
+    // 2026.12: 72 + 21 + 55 = 148개월 → 12년, 2027.08: 72 + 21 + 63 = 156개월 → 13년
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 1))
+    const { unmount } = render(<Career />)
+    expect(screen.getByRole('heading', { level: 2, name: '12년의 경력' })).toBeInTheDocument()
+    unmount()
+
+    vi.setSystemTime(new Date(2027, 7, 1))
+    render(<Career />)
+    expect(screen.getByRole('heading', { level: 2, name: '13년의 경력' })).toBeInTheDocument()
   })
 
   it('경력을 오래된 순서의 목록으로, 회사는 제목(h3)으로 보여줘야 합니다', () => {

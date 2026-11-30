@@ -122,8 +122,10 @@ describe('Work (1024px 미만)', () => {
     expect(within(panel).getByText(WORKS[0].summary)).toBeInTheDocument()
     // 아코디언 상세도 PC와 같은 이력서 형식이다. 화면 글자는 줄바꿈 없는 공백도 일반 공백으로 읽혀서 맞춰 비교한다
     const rows = [...panel.querySelectorAll('.work-detail__row')].map(row => row.textContent?.replace(/\s+/g, ' '))
-    expect(rows[0]).toBe(`프로젝트명:${WORKS[0].title}`)
-    expect(rows[1]).toBe(`일정:${WORKS[0].period}`)
+    expect(rows[0]).toBe(`일정:${WORKS[0].period}`)
+    // 제목 줄에는 회사만 있고 일정은 상세에만 있다
+    expect(buttons[0]).toHaveTextContent(WORKS[0].company)
+    expect(buttons[0]).not.toHaveTextContent(WORKS[0].period)
   })
 
   it('샘플 화면은 PC용이라, 샘플이 있는 작업을 펼쳐도 "샘플 화면 보기" 링크가 없어야 합니다', async () => {

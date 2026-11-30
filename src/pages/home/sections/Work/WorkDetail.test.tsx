@@ -38,9 +38,9 @@ describe('WorkDetail', () => {
   it('팀, 맡은 일, 성과 수치, 케이스 스터디 링크가 있으면 모두 보여줘야 합니다', () => {
     render(<WorkDetail work={FULL_WORK} />)
 
-    // 이력서 경력 사항과 같은 "라벨: 값" 줄
+    // 이력서 경력 사항과 같은 "라벨: 값" 줄. 프로젝트명은 목록 제목에 있어서 상세에는 없다
     const rows = [...document.querySelectorAll('.work-detail__row')].map(row => row.textContent)
-    expect(rows).toEqual(['프로젝트명:전부 있는 작업', '일정:2024', '인원:FE 1 (본인)', '설명:요약 한 줄'])
+    expect(rows).toEqual(['일정:2024', '인원:FE 1 (본인)', '설명:요약 한 줄'])
     expect(
       within(screen.getByRole('list', { name: '담당 업무' }))
         .getAllByRole('listitem')
@@ -91,7 +91,7 @@ describe('WorkDetail', () => {
 
     // 인원이 없으면 인원 줄을, 담당 업무가 없으면 "담당 업무:"와 목록을 그리지 않는다
     const rows = [...container.querySelectorAll('.work-detail__row')].map(row => row.textContent)
-    expect(rows).toEqual(['프로젝트명:최소 작업', '일정:2024', '설명:요약 한 줄'])
+    expect(rows).toEqual(['일정:2024', '설명:요약 한 줄'])
     expect(screen.queryByRole('list', { name: '담당 업무' })).not.toBeInTheDocument()
     expect(screen.queryByText('담당 업무:')).not.toBeInTheDocument()
     expect(container.querySelector('.work-detail__metrics')).toBeNull()

@@ -53,10 +53,8 @@ const WorkAccordion = ({ openId, onChange }: WorkAccordionProps) => {
                   {toOrderNumber(index)}
                 </span>
                 <span className="work-accordion__text">
-                  <span className="work-accordion__title">{work.title}</span>{' '}
-                  <span className="work-accordion__meta">
-                    {work.company} · {work.period}
-                  </span>
+                  {/* 일정은 상세의 "일정:" 줄에 있어서 제목 아래에는 회사만 둔다 */}
+                  <span className="work-accordion__title">{work.title}</span> <span className="work-accordion__meta">{work.company}</span>
                 </span>
                 <ChevronDownIcon size={22} className="work-accordion__chevron" />
               </button>
