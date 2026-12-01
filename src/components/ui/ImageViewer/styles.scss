@@ -1,0 +1,244 @@
+// 썸네일 버튼: 썸네일 칸을 가득 채우고, 오른쪽 아래에 "크게 보기" 배지를 띄운다
+.image-viewer-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: zoom-in;
+
+  // 썸네일 칸이 overflow: hidden이라 바깥 테두리가 잘리므로 안쪽에 그린다
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  &__badge {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: $radius-pill;
+    background-color: rgba($color-dark, 0.72);
+    font-size: 13px;
+    font-weight: $font-weight-bold;
+    line-height: 1;
+    color: $color-surface;
+    transition: background-color 0.2s;
+  }
+
+  @include hover {
+    .image-viewer-trigger__badge {
+      background-color: $color-accent;
+    }
+  }
+}
+
+// 뷰어: 기본 <dialog>를 화면 전체를 덮는 어두운 판으로 쓴다
+.image-viewer {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: rgba($color-dark, 0.96);
+  font-size: 15px;
+  color: $color-on-dark;
+  overscroll-behavior: contain;
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    animation: image-viewer-in 0.25s $ease-soft;
+  }
+
+  // 대화상자 자체가 화면을 덮으므로 기본 뒷배경은 지운다
+  &::backdrop {
+    background: transparent;
+  }
+
+  &__bar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 16px;
+    height: 72px;
+    padding: 0 24px;
+
+    @include mobile {
+      height: 64px;
+      padding: 0 16px;
+    }
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: $font-weight-bold;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__count {
+    font-variant-numeric: tabular-nums;
+    color: $color-on-dark-muted;
+  }
+
+  &__close,
+  &__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba($color-on-dark, 0.28);
+    border-radius: $radius-pill;
+    color: $color-on-dark;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      opacity 0.2s;
+  }
+
+  &__close {
+    width: 44px;
+    height: 44px;
+    background-color: transparent;
+
+    @include hover {
+      border-color: $color-accent;
+      background-color: $color-accent;
+    }
+  }
+
+  &__stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  // 한 장씩 멈추는 가로 스크롤. 터치 스와이프·트랙패드는 브라우저 기본 동작을 그대로 쓴다
+  &__track {
+    display: flex;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  // 좌우 버튼 자리만큼 비우고 이미지를 가운데 둔다
+  &__slide {
+    display: flex;
+    flex: 0 0 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 0 96px 40px;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+
+    @include tablet {
+      padding: 0 72px 32px;
+    }
+
+    @include mobile {
+      padding: 0 12px 24px;
+    }
+  }
+
+  &__image {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 12px;
+    background-color: $color-surface;
+    object-fit: contain;
+
+    @include mobile {
+      border-radius: 8px;
+    }
+  }
+
+  &__nav {
+    position: absolute;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    background-color: rgba($color-on-dark, 0.1);
+    translate: 0 calc(-50% - 20px);
+
+    &--prev {
+      left: 24px;
+    }
+
+    &--next {
+      right: 24px;
+    }
+
+    &[aria-disabled='true'] {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    &:not([aria-disabled='true']) {
+      @include hover {
+        border-color: $color-accent;
+        background-color: $color-accent;
+      }
+    }
+
+    @include tablet {
+      width: 44px;
+      height: 44px;
+
+      &--prev {
+        left: 16px;
+      }
+
+      &--next {
+        right: 16px;
+      }
+    }
+
+    // 좁은 화면에서는 이미지 가장자리 위에 얹으므로 바탕을 짙게 한다
+    @include mobile {
+      width: 40px;
+      height: 40px;
+      background-color: rgba($color-dark, 0.7);
+      translate: 0 calc(-50% - 12px);
+
+      &--prev {
+        left: 20px;
+      }
+
+      &--next {
+        right: 20px;
+      }
+    }
+  }
+}
+
+@keyframes image-viewer-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// 뷰어가 열려 있는 동안 뒤 화면이 스크롤되지 않게 한다
+html:has(.image-viewer[open]) {
+  overflow: hidden;
+}

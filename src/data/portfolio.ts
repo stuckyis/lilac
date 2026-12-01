@@ -76,6 +76,8 @@ export const WORKS: Work[] = [
     tags: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Zustand', 'VPE', 'Ncloud Chat SDK'],
     tone: TONE.MINT,
     imageUrl: '/images/works/visang-live.webp',
+    // 샘플 화면의 재방송(?mode=replay)·VOD(?mode=vod). 실제 서비스 캡처를 보고 배지·제목·시간 모양을 맞췄다
+    images: ['/images/works/visang-live-2.webp', '/images/works/visang-live-3.webp'],
     sampleUrl: '/samples/visang-live-viewer.html',
   },
   {
@@ -97,6 +99,13 @@ export const WORKS: Work[] = [
     tags: ['Next.js', 'TypeScript', 'Zustand', 'Tailwind CSS', 'Shaka Player'],
     tone: TONE.PEACH,
     imageUrl: '/images/works/cj-enm-aicbp.webp',
+    // 샘플 화면의 다른 메뉴: 지난 방송 목록·지난 방송 상세·내가 만든 숏츠·하이라이트 프롬프트
+    images: [
+      '/images/works/cj-enm-aicbp-2.webp',
+      '/images/works/cj-enm-aicbp-3.webp',
+      '/images/works/cj-enm-aicbp-4.webp',
+      '/images/works/cj-enm-aicbp-5.webp',
+    ],
     sampleUrl: '/samples/cj-enm-aicbp-highlight-shorts.html',
   },
   {
@@ -116,6 +125,8 @@ export const WORKS: Work[] = [
     tags: ['React.js', 'TypeScript', 'Zustand', 'Video.js', 'Vite', 'SCSS'],
     tone: TONE.LILAC,
     imageUrl: '/images/works/ostream-ncp.webp',
+    // 샘플 화면의 채널 상세: 설정 정보·화질 정보·녹화 정보 탭
+    images: ['/images/works/ostream-ncp-2.webp', '/images/works/ostream-ncp-3.webp', '/images/works/ostream-ncp-4.webp'],
     sampleUrl: '/samples/ostream-ncp-live-channel.html',
   },
   {

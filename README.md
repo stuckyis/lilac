@@ -94,6 +94,7 @@ pnpm preview   # 빌드 결과 미리보기
 | 6    | 연락 + 푸터    | - (`#contact`)        | `Contact`        | `PROFILE`(이메일, GitHub·LinkedIn)   |
 
 - **헤더**: 블록 로고(누르면 맨 위로)와 섹션 메뉴. 지금 보는 섹션의 메뉴가 어두운 알약으로 표시됩니다.
+- **맨 위로 버튼**: 600px 넘게 내려가면 오른쪽 아래에 보라색 원 버튼이 떠오르고, 누르면 맨 위로 올라갑니다(`layout/ScrollTopButton.tsx`).
 - **404**: 없는 주소로 들어오면 한 칸이 빠진 블록 마크와 "홈으로 돌아가기"를 보여줍니다.
 - 화면 폭에 따라 세 가지로 보여줍니다. PC(1024px 이상, 1440px 기준), 태블릿(768~1023px), 모바일(768px 미만, 390px 기준. 320px까지 확인)
   - 1024px 미만: 헤더 메뉴가 메뉴 버튼 + 펼침 메뉴로, 대표 작업이 탭에서 아코디언으로, 경력이 세로 타임라인으로 바뀝니다.
@@ -116,9 +117,12 @@ pnpm preview   # 빌드 결과 미리보기
 - **이미지**: `public/images/profile.jpg`에 넣었다면 `'/images/profile.jpg'`처럼 적습니다. 비워 두면 색 칸(`tone`)이나 자리표시 원이 대신 보입니다.
   - 프로필 사진 `PROFILE.photoUrl`, 대표 작업 캡처 `WORKS[].imageUrl`, 그 밖의 작업 `MORE_WORKS[].imageUrl`
   - 작업 캡처는 `public/images/works/`에 WebP로 넣었습니다. 칸보다 세로로 긴 캡처는 위쪽(메뉴·제목)을 남기고 아래가 잘립니다.
+  - 썸네일을 누르면 뷰어가 열려 잘리지 않은 이미지를 화면 가득 봅니다(`src/components/ui/ImageViewer`). 닫기는 닫기 버튼·ESC·이미지 바깥 누르기입니다.
+  - 한 작업에 화면을 더 보여주려면 `WORKS[].images`(그 밖의 작업은 `MORE_WORKS[].images`)에 주소를 배열로 적습니다. 뷰어에서 `imageUrl` 다음 순서로 넘겨 보며, 좌/우 버튼·←/→ 키·손가락 밀기·트랙패드로 넘깁니다. 대표 이미지와 같은 비율(1200:710)로 찍으면 넘길 때 크기가 흔들리지 않습니다.
+  - 지금 추가 화면은 비상교육 온리원 2장(재방송·VOD), CJ ENM AICBP 4장(지난 방송 목록·상세·내가 만든 숏츠·하이라이트 프롬프트), NCP향 통합 미디어 서비스 3장(채널 상세의 설정·화질·녹화 정보)입니다. 샘플 화면을 1440×852로 띄워 찍었습니다.
 - **링크**: 케이스 스터디(`WORKS[].caseUrl`)와 그 밖의 작업(`MORE_WORKS[].url`)은 주소를 적었을 때만 버튼·링크가 됩니다.
 - **화면 보기**: 지금 운영 중인 실제 서비스는 `WORKS[].siteUrl`에 주소를 적으면 상세에 "화면 보기" 버튼(새 창)이 생깁니다. 샘플 화면과 달리 좁은 화면에서도 보입니다. 지금은 SPOTV NOW(`https://spotvnow.co.kr/`), SPOTV ASIA(`https://www.spotvasia.com/`) 두 개입니다.
-- **샘플 화면**: 직접 눌러 볼 수 있는 HTML 샘플은 `public/samples/`에 그대로 넣고, `WORKS[].sampleUrl`에 주소(예: `'/samples/visang-live-viewer.html'`)를 적으면 상세에 "샘플 화면 보기" 버튼(새 탭)이 생깁니다. 샘플은 PC 화면으로 만든 작업이라, 버튼은 1024px 이상(탭 화면)에서만 보이고 그보다 좁은 화면(아코디언)에서는 숨깁니다. 지금 샘플은 NCP향 통합 미디어 서비스, 비상교육 온리원, CJ ENM AICBP(하이라이트 숏츠 6개 화면) 세 개이고, 더미 데이터만 씁니다.
+- **샘플 화면**: 직접 눌러 볼 수 있는 HTML 샘플은 `public/samples/`에 그대로 넣고, `WORKS[].sampleUrl`에 주소(예: `'/samples/visang-live-viewer.html'`)를 적으면 상세에 "샘플 화면 보기" 버튼(새 탭)이 생깁니다. 샘플은 PC 화면으로 만든 작업이라, 버튼은 1024px 이상(탭 화면)에서만 보이고 그보다 좁은 화면(아코디언)에서는 숨깁니다. 지금 샘플은 NCP향 통합 미디어 서비스, 비상교육 온리원(라이브. 주소 뒤에 `?mode=replay`면 재방송, `?mode=vod`면 VOD 화면), CJ ENM AICBP(하이라이트 숏츠 6개 화면) 세 개이고, 더미 데이터만 씁니다.
 - **경력**: `CAREER[]`의 `start`·`end`에 입사·퇴사 달을 `'2013.10'`처럼 적습니다(`end`가 없으면 지금 다니는 곳). 재직 기간("6년", "1년 9개월")은 시작 달과 끝 달을 모두 넣어 계산해 보여주고, 지금 다니는 곳은 이번 달까지 셉니다. 타임라인 칸 폭(세로 타임라인은 칸 높이)도 재직 개월 수에 비례합니다.
 - **대표 작업 상세**: 이력서 경력 사항과 같은 형식으로 보여줍니다. "일정(`period`, `'2026.03 ~ 2026.07'`) / 인원(`team`, PL 등 역할도 함께) / 설명(`summary`)" 줄 다음에 "담당 업무:"와 `-` 목록(`tasks`)이 옵니다. 프로젝트명(`title`)은 목록 제목에, 회사(`company`)는 제목 옆에 있어서 상세에서는 뺍니다(일정도 목록에서는 뺍니다).
 - **없으면 숨는 칸**: 대표 작업의 인원(`team`)·담당 업무(`tasks`)·성과 수치(`metrics`)와 기술의 사용 연수(`STACK[].items[].years`)는 적었을 때만 보입니다. 모르는 숫자를 지어내 채우지 않아도 됩니다.
@@ -154,13 +158,13 @@ src/
 │   ├── portfolio.ts       # 이력·프로젝트 등 화면 내용
 │   └── site.ts            # 사이트 제목·설명 (빌드할 때 index.html에 들어감)
 ├── components/            # 재사용 가능한 컴포넌트
-│   ├── layout/            # Layout(본문 바로가기 + Header + Outlet), Header
+│   ├── layout/            # Layout(본문 바로가기 + Header + Outlet + 맨 위로 버튼), Header
 │   ├── loading/           # Loading (spinner / pulse 타입)
-│   └── ui/                # 여러 화면이 같이 쓰는 작은 조각 (BlockMark, Icon, SectionHeading)
+│   └── ui/                # 여러 화면이 같이 쓰는 작은 조각 (BlockMark, Icon, ImageViewer, SectionHeading)
 ├── hooks/                 # 커스텀 훅
 │   ├── useActiveSection.ts # 지금 보는 섹션 찾기 (IntersectionObserver)
 │   ├── useExample.ts      # TanStack Query 사용 예시
-│   ├── useScrolled.ts     # 스크롤 여부 (헤더 모양 전환)
+│   ├── useScrolled.ts     # 스크롤 여부 (헤더 모양 전환, 맨 위로 버튼)
 │   └── useSeoulTime.ts    # 서울 시각 HH:mm (지금은 쓰지 않음)
 ├── pages/                 # 페이지 컴포넌트
 │   ├── index.ts           # lazy()로 페이지 일괄 export

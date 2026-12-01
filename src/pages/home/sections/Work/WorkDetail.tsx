@@ -1,6 +1,7 @@
 import BlockMark from '@/components/ui/BlockMark'
 import { BLOCK_MARK_VARIANT } from '@/components/ui/BlockMark/const'
 import { ArrowRightIcon } from '@/components/ui/Icon'
+import ImageViewer from '@/components/ui/ImageViewer'
 import type { Work } from '@/data/type'
 import clsx from 'clsx'
 
@@ -26,8 +27,11 @@ const WorkDetail = ({ work, showSample = true }: WorkDetailProps) => {
     <div className="work-detail">
       <div className={clsx('work-detail__thumb', `work-detail__thumb--${work.tone}`)}>
         {work.imageUrl ? (
-          // 첫 화면 아래에 있어서, 가까워질 때 불러온다
-          <img className="work-detail__image" src={work.imageUrl} alt={`${work.title} 대표 화면`} loading="lazy" decoding="async" />
+          // 누르면 뷰어에서 잘리지 않은 화면과 추가 화면을 넘겨 본다
+          <ImageViewer title={work.title} images={[work.imageUrl, ...(work.images ?? [])]}>
+            {/* 첫 화면 아래에 있어서, 가까워질 때 불러온다 */}
+            <img className="work-detail__image" src={work.imageUrl} alt="" loading="lazy" decoding="async" />
+          </ImageViewer>
         ) : (
           <div className="work-detail__placeholder" aria-hidden>
             <BlockMark size={72} variant={BLOCK_MARK_VARIANT.ON_PASTEL} />

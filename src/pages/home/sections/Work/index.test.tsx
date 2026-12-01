@@ -39,6 +39,10 @@ describe('Work', () => {
     }
     expect(countItems('담당 업무')).toBe(WORKS[0].tasks?.length ?? 0)
     expect(countItems('사용 기술')).toBe(WORKS[0].tags.length)
+    // 대표 화면은 눌러서 뷰어로 크게 본다. 추가 화면이 있으면 장 수를 함께 읽는다
+    const imageCount = 1 + (WORKS[0].images?.length ?? 0)
+    const viewerName = `${WORKS[0].title} 화면 크게 보기${imageCount > 1 ? ` (${imageCount}장)` : ''}`
+    expect(within(panel).getByRole('button', { name: viewerName })).toHaveAttribute('aria-haspopup', 'dialog')
   })
 
   it('PC 화면(탭)에서는 샘플 화면이 있는 작업에 "샘플 화면 보기" 링크를 보여줘야 합니다', async () => {
@@ -90,10 +94,15 @@ describe('Work', () => {
 
     expect(screen.getByRole('heading', { level: 3, name: '그 밖의 작업' })).toBeInTheDocument()
     MORE_WORKS.forEach(work => {
-      const title = screen.getByText(work.title)
+      // 뷰어 제목에도 같은 글자가 있어서 카드 제목(strong)만 찾는다
+      const title = screen.getByText(work.title, { selector: 'strong' })
       // 주소가 있는 카드만 링크다
       if (work.url) expect(title.closest('a')).toHaveAttribute('href', work.url)
       else expect(title.closest('a')).toBeNull()
+      // 링크가 아닌 카드는 썸네일을 눌러 뷰어로 크게 본다 (링크 안에는 버튼을 둘 수 없다)
+      const viewer = screen.queryByRole('button', { name: name => name.startsWith(`${work.title} 화면 크게 보기`) })
+      if (work.imageUrl && !work.url) expect(viewer).toBeInTheDocument()
+      else expect(viewer).toBeNull()
     })
   })
 })
