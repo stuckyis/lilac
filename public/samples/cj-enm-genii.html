@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에피소드 분석 미리보기</title>
+<!--
+  포트폴리오용 정적 미리보기 (더미 데이터).
+  - 이 파일 하나로 동작한다. 글꼴(Noto Sans KR)과 샘플 영상·포스터만 외부에서 받는다.
+  - 서비스명·로고는 가상의 이름(Scene Insight)이고, 채널·프로그램·음원·플랫폼 정보는 전부 가상 데이터다. 채널 로고 이미지는 글자 표시로 바꿨다.
+  - 화면: 에피소드 분석 목록, 분석 상세의 Overview · AD Marker · Audio 분석 탭. 나머지 탭과 메뉴는 안내 알림만 띄운다.
+  - 영상 플레이어는 브라우저 기본 컨트롤을 쓴다. 모든 에피소드가 같은 샘플 영상을 재생한다. 새로고침하면 처음 상태로 돌아간다.
+  - 주소 뒤 #/analysis · #/analysis/detail/overview?pgmId=P1001&epiNo=1 (admarker · audio) 로 각 화면을 바로 연다.
+  - 샘플 영상·포스터: Big Buck Bunny (c) Blender Foundation, CC BY 3.0 — https://peach.blender.org (영상은 Internet Archive, 포스터는 Wikimedia Commons 에서 받는다)
+  - 아이콘: 직접 그린 선 아이콘
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root {
+    --purple: #7d85ef; --purple-dark: #8b90d1; --purple-bg: #f3f9ff; --purple-dark-bg: #f2f4f6;
+    --g80: #fafafb; --g100: #eeeeee; --g200: #ececec; --g300: #dddddd; --g400: #bebebe; --g500: #a6a6a6; --g600: #666666; --g700: #555555; --g800: #333333; --g900: #222222;
+}
+* { padding: 0; margin: 0; box-sizing: border-box; letter-spacing: -0.02em; }
+html { font-size: 10px; }
+html, body { height: 100%; overflow: hidden; }
+body { font-size: 1.3rem; color: var(--g900); -webkit-font-smoothing: antialiased; }
+body, button, input { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Malgun Gothic', sans-serif; font-weight: 400; }
+li { list-style: none; }
+input { outline: none; }
+.display-none { display: none !important; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 글자색을 따라가는 아이콘 */
+.mi { display: inline-block; flex-shrink: 0; width: 1.6rem; height: 1.6rem; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+
+/* ================= 버튼 ================= */
+button { display: flex; justify-content: center; align-items: center; min-width: fit-content; padding: 0 .8rem; border: none; border-radius: .4rem; background: none; font-size: 1.6rem; font-weight: 500; color: var(--g700); cursor: pointer; transition: background-color .1s; }
+button.small { min-width: 4rem; height: 4rem; }
+button.middle { width: 9.8rem; height: 4.8rem; }
+button.black { background: var(--g700); color: #fff; }
+button.black:hover { background: var(--g900); }
+button.white { outline: 1px solid var(--g300); background-color: #fff; }
+button.white:hover { background-color: var(--g80); }
+button.reset-btn { background: #fff var(--i-rotate) no-repeat center / 2.4rem 2.4rem; }
+button.share { padding: .55rem .8rem .55rem 2.8rem; font-size: 1.4rem; background: #fff var(--i-link) no-repeat .8rem center / 1.4rem 1.4rem; }
+button.play, button.pause { width: 3.2rem; height: 3.2rem; min-width: 3.2rem; border-radius: 50%; }
+button.play { background: var(--purple) var(--i-play) no-repeat center / 1.6rem 1.6rem; }
+button.pause { background: var(--purple) var(--i-pause) no-repeat center / 1.6rem 1.6rem; }
+button.first, button.prev, button.next, button.last { border: 1px solid var(--g200); border-radius: 50%; background: #fff no-repeat center / 1.6rem 1.6rem; }
+button.first { background-image: var(--i-first); }
+button.prev { background-image: var(--i-left); }
+button.next { background-image: var(--i-right); }
+button.last { background-image: var(--i-last); }
+button.all { position: relative; min-width: 19.4rem; height: 4.8rem; margin: 4rem auto 0; padding: 0 6.4rem 0 4rem; border: 1px solid #ececec; border-radius: 4rem; line-height: 1; }
+button.all > span { margin-right: .4rem; color: var(--purple); }
+button.all::after { content: ''; position: absolute; right: 4rem; top: 50%; width: 1.6rem; height: 1.6rem; transform: translateY(-50%); background: var(--i-down) no-repeat center / contain; }
+
+/* ================= 레이아웃 ================= */
+#main { height: 100vh; overflow: auto; }
+.main-wrapper { display: flex; flex-direction: column; justify-content: space-between; width: 100%; min-height: 100%; min-width: 120rem; }
+.main-view { display: flex; flex-grow: 1; width: 100%; min-height: calc(100vh - 8rem - 24.4rem); background: #fff; }
+#view { width: 100%; }
+.layout-box { width: 100%; min-width: 120rem; max-width: 160rem; padding: 0 1.5rem; }
+
+/* 헤더 */
+.header-area { position: sticky; top: 0; left: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; width: 100%; background: #fff; border-bottom: 1px solid var(--g200); }
+.header-box { display: flex; align-items: center; width: 100%; min-width: 120rem; max-width: 160rem; max-height: 7.9rem; margin: 0 auto; padding: 2.4rem 1.5rem; }
+.logo { display: flex; align-items: center; gap: .8rem; height: 3.2rem; margin-right: 5.888rem; font-size: 2rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.logo-mark { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: .8rem; background: linear-gradient(135deg, #7d85ef, #57c5d8); color: #fff; }
+.logo-mark .mi { width: 1.8rem; height: 1.8rem; }
+.banner { width: 100%; padding: 1.2rem 0; background: linear-gradient(99.09deg, #e0ebfc 0%, #edf8f8 101.96%); }
+.banner > div { display: flex; justify-content: space-between; align-items: center; min-width: 120rem; max-width: 160rem; margin: 0 auto; padding: 0 1.5rem; }
+.banner p { display: flex; align-items: center; gap: .8rem; }
+.banner p::before { content: 'NEW'; width: 4.3rem; padding: .25rem 0; border-radius: 1rem; background: var(--g900); color: #fff; font-size: .9rem; font-weight: 700; text-align: center; }
+.banner button { width: 2.4rem; height: 2.4rem; min-width: 2.4rem; padding: 0; background: var(--i-close) no-repeat center / 1.6rem 1.6rem; }
+.menu-bar { display: flex; align-items: center; flex: 1; gap: 4rem; }
+.menu-bar li span { font-size: 1.6rem; font-weight: 500; cursor: pointer; }
+.info-wrapper { position: relative; display: flex; align-items: center; height: 100%; }
+.user-image { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--g100) var(--i-user) no-repeat center / 1.6rem 1.6rem; }
+.info-box { display: flex; align-items: center; gap: .8rem; font-size: 1.4rem; cursor: pointer; }
+.info-box::after { content: ''; width: 1rem; height: 1rem; background: var(--i-down) no-repeat center / contain; }
+.info-box-sub { display: none; position: absolute; top: 0; right: 0; z-index: 10; padding: 2.4rem 2rem; border-radius: .8rem; background-color: #fff; color: #888; box-shadow: 0 .1rem .8rem 0 rgba(34, 34, 34, .2); }
+.info-wrapper.open .info-box-sub { display: block; animation: fade .5s ease; }
+.info-box-sub .user-image { width: 3.8rem; height: 3.8rem; margin-bottom: 1rem; background-color: var(--purple-bg); background-size: 2.2rem 2.2rem; }
+.info-box-sub .sub-title { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.info-box-sub .sub-title > p { font-size: 1.7rem; font-weight: 500; line-height: 2.462rem; color: var(--g900); white-space: nowrap; }
+.info-box-sub .sub-title > p:last-child { font-size: 1.2rem; font-weight: 400; color: #888; }
+.info-box-sub .sub-content { display: flex; flex-direction: column; }
+.info-box-sub .sub-content::before { content: ''; width: 20rem; height: .1rem; margin: 2.4rem auto; background: var(--g100); }
+.info-box-sub .sub-content p { display: flex; align-items: center; gap: .8rem; font-size: 1rem; line-height: 2.2rem; white-space: nowrap; }
+.info-box-sub .sub-content p::before { content: ''; width: 1.6rem; height: 1.6rem; background: var(--i-clock) no-repeat center / contain; }
+.info-box-sub .sub-content p:last-child { margin-top: .8rem; }
+.info-box-sub .sub-content p:last-child::before { background-image: var(--i-globe); }
+.info-box-sub .close { position: absolute; right: 1.6rem; top: 2.4rem; width: 1.6rem; height: 1.6rem; min-width: 1.6rem; padding: 0; background: var(--i-close) no-repeat center / contain; }
+.info-box-sub .logout { width: 6.4rem; min-height: 2.4rem; margin: 1.6rem auto 0; padding: .5rem; background-color: var(--purple-dark-bg); font-size: 1rem; color: #888; }
+@keyframes fade { 0% { opacity: 0; } 100% { opacity: 1; } }
+
+/* 경로 */
+.breadcrumb { border-bottom: 1.5px solid var(--g100); background: #fff; font-size: 1.4rem; cursor: default; }
+.breadcrumb ul { display: flex; align-items: center; width: 100%; min-width: 120rem; max-width: 160rem; margin: 0 auto; padding: 1.4rem 1.5rem; }
+.breadcrumb li { display: flex; align-items: center; }
+.breadcrumb li::before { content: ''; width: .7rem; height: 1.1rem; margin: 0 .8rem; background: var(--i-sep) no-repeat center / contain; }
+.breadcrumb li:first-child::before { width: 1.3rem; height: 1.3rem; margin: 0 .8rem 0 0; background-image: var(--i-home); }
+.breadcrumb span { color: var(--g400); text-decoration: underline; cursor: pointer; }
+.breadcrumb .current span { color: var(--g800); font-weight: 500; text-decoration: none; cursor: default; }
+
+/* 푸터 */
+.footer-area { min-height: 16rem; background-color: #666; color: #fff; }
+.footer-box { width: 100%; min-width: 120rem; max-width: 160rem; margin: 4rem auto 0; padding: 0 1.5rem; }
+.footer-area .logo { margin: 0; color: #c9c9c9; }
+.footer-area .logo-mark { background: #8a8a8a; }
+.footer-area .container { display: flex; justify-content: space-between; align-items: flex-start; }
+.footer-area .container ul { display: flex; align-items: center; gap: 4rem; }
+.footer-area .container li { font-size: 1.3rem; line-height: 2rem; cursor: pointer; }
+.footer-area .container li:last-child { font-weight: 700; }
+.copyright { margin-top: 2.4rem; font-size: 1.2rem; line-height: 2rem; color: var(--g500); }
+
+/* ================= 입력 · 선택 ================= */
+.input-wrapper { position: relative; width: 100%; }
+.input-wrapper input { width: 100%; height: 4rem; padding: 0 1.2rem; border: 1px solid var(--g300); border-radius: .6rem; font-size: 1.4rem; }
+.input-wrapper input::placeholder { color: var(--g400); font-size: 1.4rem; }
+.input-wrapper .search-icon { position: absolute; top: 50%; right: 1.5rem; width: 1.6rem; height: 1.6rem; min-width: 1.6rem; padding: 0; transform: translateY(-50%); background: var(--i-search) no-repeat center / contain; }
+.input-wrapper:has(> .search-input) { width: 38rem; }
+.select-box { position: relative; display: flex; justify-content: space-between; align-items: center; width: 100%; height: 4rem; padding: 0 1.2rem; border: 1px solid var(--g300); border-radius: .6rem; background: #fff; font-size: 1.4rem; cursor: pointer; }
+.select-box .label { width: 100%; min-width: 0; }
+.select-box .label p { position: relative; padding-right: 1.8rem; font-weight: 500; color: var(--g700); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-box .label p.placeholder { color: var(--g700); }
+.select-box .label p::after { content: ''; position: absolute; right: 0; top: 50%; width: 1rem; height: 1rem; transform: translateY(-50%); background: var(--i-down) no-repeat center / contain; }
+.select-box.open .label p::after { background-image: var(--i-up); }
+.select-box .option { display: none; position: absolute; left: -.1rem; top: 4.4rem; z-index: 9999; width: calc(100% + .2rem); min-width: fit-content; padding: .5rem; border: 1px solid #f1f5f9; border-radius: .4rem; background: #fff; box-shadow: 0 .4rem .6rem rgba(0, 0, 0, .09); cursor: auto; }
+.select-box.open .option { display: block; }
+.select-box .option ul { display: flex; flex-direction: column; gap: .4rem; width: 100%; }
+.select-box .option li { display: flex; align-items: center; gap: .8rem; height: 3.2rem; padding: 0 .8rem; border-radius: .6rem; font-size: 1.4rem; font-weight: 500; color: var(--g700); white-space: nowrap; cursor: pointer; transition: all .1s; }
+.select-box .option li:hover { background: var(--purple-bg); }
+.select-box .option li.selected { background: var(--purple-bg); color: var(--purple); }
+.select-box .cb { flex-shrink: 0; width: 1.6rem; height: 1.6rem; border-radius: .2rem; outline: 1px solid var(--g300); background: #fff; }
+.select-box li.selected .cb { outline: none; background: var(--purple) var(--i-check) no-repeat center / 1.2rem 1.2rem; }
+.select-box.static { cursor: default; }
+.select-box.gray { border: none; background: var(--purple-dark-bg); }
+.select-box.short { width: 10.8rem; height: 3.2rem; border-radius: .8rem; font-size: 1.3rem; }
+.select-box.short .label p { padding-right: 1.2rem; }
+.select-box.short .option { top: 3.6rem; border-radius: .8rem; }
+.select-box.round { border-radius: 2rem; }
+
+/* ================= 테이블 ================= */
+.table-area { position: relative; margin-top: 4rem; }
+.table-header { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; height: 5.6rem; }
+.table-header .total { font-size: 1.8rem; }
+.table-wrapper { border-top: 1px solid #222; }
+.table-wrapper table { display: block; width: 100%; margin-bottom: 1rem; border-collapse: collapse; }
+.table-wrapper thead, .table-wrapper tbody { display: block; }
+.table-wrapper tbody { min-height: 40rem; }
+.table-wrapper tr { display: flex; align-items: center; border-bottom: 1px solid var(--g200); }
+.table-wrapper th, .table-wrapper td { display: flex; justify-content: center; align-items: center; min-width: 0; height: 5.6rem; padding: 0 1rem; overflow: hidden; white-space: nowrap; }
+.table-wrapper th { font-size: 1.6rem; font-weight: 500; }
+.table-wrapper td { font-size: 1.4rem; color: var(--g700); }
+.table-wrapper tbody tr:hover { background: #fbfbfb; transition: all .2s; }
+.table-wrapper .table-nodata td { flex: none !important; width: 100% !important; height: 40rem; color: var(--g500); }
+.badge { display: flex; justify-content: center; align-items: center; width: fit-content; padding: .2rem 1rem; border: 1px solid var(--g300); border-radius: .6rem; font-size: 1.2rem; color: var(--purple-dark); }
+.ch-logo { display: grid; place-items: center; flex-shrink: 0; width: 8rem; height: 4rem; border: 1px solid var(--g200); border-radius: .2rem; background: #fff; font-size: 1.2rem; font-weight: 700; letter-spacing: .04em; }
+#tablePagination { display: flex; justify-content: center; align-items: flex-start; gap: 1.7rem; margin-top: 4rem; }
+#tablePagination ul { display: flex; gap: 1.7rem; }
+#tablePagination li, #tablePagination button { display: flex; justify-content: center; align-items: center; width: 3.8rem; height: 3.8rem; min-width: 3.8rem; border-radius: 50%; }
+#tablePagination li { font-size: 1.6rem; color: var(--g700); cursor: pointer; }
+#tablePagination li:hover { background: #fbfbfbcc; }
+#tablePagination li.current { background: #f3f9ff; }
+
+/* ================= 에피소드 분석 목록 ================= */
+.analysis { display: flex; flex-flow: column; width: 100%; background-color: #fff; }
+.analysis .layout-box { margin: 5.6rem auto 12rem; }
+.search-wrap { display: flex; justify-content: space-between; align-items: center; }
+.search-wrap .select-wrapper { display: flex; align-items: center; gap: .8rem; }
+.search-wrap .select-box { width: 20rem; }
+.search-wrap .select-box:first-child { width: 18rem; }
+.button-area { display: flex; align-items: center; }
+.button-area .reset-btn { width: 5.6rem; }
+.button-area :last-child { height: 4rem; margin-left: 1.5rem; }
+.analysis th:nth-child(1), .analysis td:nth-child(1) { flex: .6; }
+.analysis th:nth-child(2), .analysis td:nth-child(2) { flex: 4; }
+.analysis th:nth-child(3), .analysis td:nth-child(3) { flex: .8; }
+.analysis th:nth-child(4), .analysis td:nth-child(4), .analysis th:nth-child(5), .analysis td:nth-child(5) { flex: 1; }
+.analysis th:last-child, .analysis td:last-child { flex: 6; }
+.analysis td:first-child { font-weight: 500; color: var(--g800); }
+.analysis td:last-child { justify-content: flex-start; gap: .6rem; }
+.analysis .pgm { display: flex; align-items: center; width: 100%; min-width: 0; }
+.analysis .pgm .ch-logo { margin-right: 2.3rem; }
+.analysis .pgm .click { cursor: pointer; }
+.analysis .pgm .click:hover { text-decoration: underline; }
+
+/* ================= 분석 상세 ================= */
+#analysisDetail { display: flex; flex-flow: column; width: 100%; background-color: #fff; }
+#analysisDetail .layout-box { margin: 6.4rem auto 12rem; }
+#TabWrapper { display: flex; align-items: stretch; width: 100%; border-bottom: 1px solid var(--g200); }
+#TabWrapper .tab { display: flex; justify-content: center; align-items: center; flex-grow: 1; padding: .8rem 1rem 1.8rem; font-size: 2rem; color: var(--g400); cursor: pointer; }
+#TabWrapper .tab p { flex-shrink: 0; }
+#TabWrapper .tab.active { color: var(--purple); font-weight: 700; border-bottom: 2px solid var(--purple); }
+#TabWrapper .tab:hover { background: var(--g80); }
+#TabWrapper .tab.disabled { background: rgba(238, 238, 238, .8); cursor: default; }
+.detail-description { display: flex; flex-direction: row-reverse; color: #bebebe; }
+.title-wrapper { display: flex; justify-content: space-between; align-items: center; margin: 4rem 0 3.2rem; padding: 1rem 1.2rem; border-radius: .8rem; background: var(--g80); }
+.title-wrapper p { display: flex; align-items: center; gap: .8rem; min-width: 0; }
+.title-wrapper p span { display: flex; align-items: center; gap: .8rem; font-size: 1.6rem; font-weight: 700; color: var(--g900); white-space: nowrap; }
+.title-wrapper p span.title { font-size: 2.4rem; }
+.title-wrapper p span.genre { color: var(--g600); }
+.title-wrapper p > span:not(:first-child)::before { content: ''; width: .1rem; height: 1.2rem; background: var(--g300); }
+.title-wrapper p span.ch-logo { display: grid; width: 6.4rem; height: 3.2rem; font-size: 1.1rem; }
+
+.content-wrapper { display: flex; align-items: flex-start; }
+.left-area { flex-grow: 1; width: calc(100% - 71.4rem); min-width: 0; margin-right: 3rem; }
+.right-area { width: 68.4rem; flex-shrink: 0; }
+.video-box .video-player { position: relative; aspect-ratio: 16/9; background: var(--g700); }
+.video-box video { display: block; width: 100%; height: 100%; background: #000; object-fit: contain; }
+.video-box .video-player.error::after { content: '샘플 영상을 불러오지 못했습니다.\A 네트워크 연결을 확인해 주세요.'; position: absolute; inset: 0; display: grid; place-items: center; background: var(--g700); color: #fff; font-size: 1.4rem; text-align: center; white-space: pre; }
+.video-box .info { padding: 1.75rem 1.6rem; border: 1px solid var(--g200); border-top: none; border-radius: 0 0 .8rem .8rem; }
+.video-box .info > p { display: flex; align-items: center; }
+.video-box .info > p:first-child { font-size: 1.6rem; font-weight: 700; }
+.video-box .info > p:nth-child(2) { margin-top: .8rem; font-size: 1.4rem; color: var(--g500); }
+.video-box .info > p:nth-child(2)::before { content: ''; width: 1.6rem; height: 1.6rem; margin-right: .8rem; background: var(--i-clock) no-repeat center / contain; }
+.video-box .info > p:nth-child(2) span { display: flex; align-items: center; }
+.video-box .info > p:nth-child(2) span::before { content: ''; width: .1rem; height: 1.2rem; margin: 0 .8rem; background: var(--g300); }
+
+/* 에피소드 리스트 */
+.slide-box { margin-top: 2.5rem; }
+.slide-box > p { margin-bottom: 1.3rem; padding-left: 1.6rem; font-size: 1.8rem; font-weight: 700; color: var(--g800); }
+.slide { position: relative; padding-left: 1.2rem; }
+.slide-track { display: flex; gap: 2.4rem; padding: 0 1.2rem; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; }
+.slide-track::-webkit-scrollbar { display: none; }
+.slide > button { position: absolute; top: 4rem; z-index: 1; width: 3.2rem; height: 3.2rem; min-width: 3.2rem; box-shadow: 0 4px 6px 0 rgba(0, 0, 0, .078); }
+.slide > button.prev { left: -1.2rem; }
+.slide > button.next { right: 0; }
+.video-list { flex-shrink: 0; width: 20rem; cursor: pointer; }
+.video-list .thumbnail { position: relative; display: grid; place-items: center; height: 11.2rem; border-radius: .4rem; overflow: hidden; color: rgba(255, 255, 255, .92); font-size: 2rem; font-weight: 700; letter-spacing: .06em; }
+.video-list .time { position: absolute; bottom: 0; right: 0; z-index: 1; padding: .3rem .8rem; background: var(--g900); color: #fff; font-size: 1.2rem; font-weight: 400; letter-spacing: -0.02em; opacity: .6; }
+.video-list .layer { display: none; }
+.video-list:hover .layer { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; padding: 0 1rem; background: rgba(34, 34, 34, .6); color: #fff; font-size: 1.2rem; font-weight: 500; letter-spacing: -0.02em; text-align: center; }
+.video-list .title { margin-top: 1.2rem; font-size: 1.2rem; color: var(--g500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.video-list.play .time { display: none; }
+.video-list.play .title { position: relative; padding-left: 2rem; color: var(--purple); font-weight: 500; }
+.video-list.play .title::before { content: ''; position: absolute; left: 0; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--purple) var(--i-pause) no-repeat center / 1rem 1rem; }
+
+/* Overview */
+.content-wrapper.overview { gap: 6rem; }
+.overview .left-area { width: 40%; min-width: 48rem; }
+.overview .right-area { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; row-gap: 2.4rem; column-gap: 3rem; width: 54.7%; min-width: 65.4rem; flex-shrink: 1; }
+.overview .right-area > div { position: relative; width: calc(50% - 1.5rem); aspect-ratio: 16/10.257; padding: 3.2rem 2.4rem; border-radius: 1rem; background: #f9fafc; }
+.overview .right-area > div p { font-size: 1.6rem; color: var(--g700); }
+.overview .right-area > div p:first-child { display: flex; align-items: center; margin-bottom: 1.6rem; font-size: 1.8rem; font-weight: 700; }
+.overview .right-area > div p:first-child .mi { margin-right: .8rem; color: var(--g600); }
+.overview .more { position: absolute; right: 2.4rem; bottom: 1.6rem; display: flex; align-items: center; font-size: 1.4rem; font-weight: 500; color: var(--g700); cursor: pointer; }
+.overview .more .mi { width: 1.2rem; height: 1.2rem; margin-left: .4rem; }
+.overview .right-area > div:hover:has(.hover) { outline: 1px solid var(--purple); background: #fff; }
+.overview .right-area > div:hover:has(.hover) p:first-child, .overview .right-area > div:hover:has(.hover) p:first-child .mi, .overview .right-area > div:hover:has(.hover) .hover { color: var(--purple); }
+
+/* 우측 상단 */
+.top-content { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.6rem; padding-bottom: 1.6rem; border-bottom: 1px solid var(--g300); }
+.top-content > p { flex-shrink: 0; font-size: 1.8rem; }
+.top-content > p span { font-weight: 700; }
+.top-content > div { display: flex; justify-content: space-between; align-items: center; }
+.top-content > div > .input-wrapper { max-width: 10.2rem; margin-right: .8rem; }
+.top-content > div > p { flex-shrink: 0; font-size: 1.6rem; font-weight: 500; color: var(--g700); }
+.top-content > div > p span { font-weight: 400; color: #000; }
+.top-content > div > p span::after { content: ':'; color: #bebebe; }
+.top-content > div > p span:last-child::after { display: none; }
+
+/* 구간 슬라이더 */
+.slider-container { position: relative; width: 100%; height: 1.6rem; }
+.slider-body { position: absolute; z-index: 1; height: 1.6rem; border-radius: 1rem; background-color: #e7e5fc; cursor: pointer; }
+.slider-handle { position: absolute; z-index: 2; display: flex; justify-content: center; align-items: center; width: 16px; height: 16px; background: var(--purple-dark); cursor: grab; user-select: none; }
+.slider-handle:active { cursor: grabbing; }
+.slider-handle.h1 { border-radius: 50% 0 0 50%; }
+.slider-handle.h2 { margin-left: -16px; border-radius: 0 50% 50% 0; }
+.slider-handle::before { content: ''; width: .4rem; height: .6rem; border-left: 1px solid #fff; border-right: 1px solid #fff; }
+
+/* 타임라인 눈금 */
+.timeline-container { width: 100%; }
+.timeline-scales-wrapper { position: relative; width: 100%; height: 4rem; overflow: hidden; white-space: nowrap; }
+.timeline-scales { position: relative; display: inline-block; width: 100%; height: 3.1rem; cursor: pointer; }
+.timeline-scales .scale { position: absolute; z-index: 1; width: .1rem; background-color: #c4c4c4; }
+.timeline-scales .scale-short { top: 2rem; height: .8rem; }
+.standard-scale { position: absolute; top: 0; }
+.standard-scale > div:first-child { min-width: 4rem; height: 1.5rem; margin: 0 0 .1rem -2rem; font-size: 1rem; color: var(--g500); text-align: center; }
+.standard-scale > div:last-child { width: .2rem; height: 1.5rem; background-color: #c4c4c4; }
+.current-time { position: absolute; top: 1.6rem; z-index: 10; width: 1.5rem; height: 2.3rem; transform: translateX(-50%); cursor: ew-resize; }
+.current-time::before { content: ''; position: absolute; inset: 0 0 .9rem; border-radius: .3rem .3rem 50% 50%; background: var(--purple); }
+.current-time::after { content: ''; position: absolute; bottom: -.1rem; left: calc(50% - .05rem); width: .1rem; height: 1.1rem; background-color: var(--purple); }
+.current-time + .standard-scale .standard-scale-time-text { visibility: hidden; }
+
+/* 분석 구간 */
+.timeMarkerWrapper { position: relative; width: 100%; height: 4.8rem; background-color: var(--g80); overflow: hidden; }
+.timeRange { position: absolute; height: 100%; background-color: var(--g300); }
+.timeRange:hover, .timeRange.active { background-color: #cca4e7; cursor: pointer; }
+.timeline-wrapper { width: 48rem; }
+
+/* AD Marker */
+.scale-head { width: 48rem; margin: 0 0 1.6rem auto; }
+.ad-marker > div > ul > li { display: flex; justify-content: space-between; margin-bottom: 2.4rem; }
+.ad-marker > div > ul > li:last-child { margin-bottom: 0; }
+.channel-wrapper { display: flex; align-items: flex-start; gap: .8rem; }
+.channel-wrapper .btn-wrap { display: flex; padding: .8rem .5rem; }
+.channel-wrapper .btn-wrap.none { opacity: 0; }
+.channel-wrapper .btn-wrap:hover { opacity: 1; }
+.channel { display: flex; width: 13.8rem; min-height: 4.8rem; }
+.channel-name { display: flex; flex-wrap: wrap; column-gap: .4rem; margin: auto 0; font-size: 1.4rem; font-weight: 700; word-break: break-all; }
+.channel-name > div, .channel-name p { display: flex; align-items: center; }
+.tooltip-box { position: relative; display: flex; flex-direction: column; align-items: center; margin-left: .8rem; font-size: 1.3rem; }
+.tooltip-box > .mi { color: var(--g400); cursor: default; }
+.tooltip-box::after { content: ''; display: none; position: absolute; bottom: 2rem; z-index: 10000; width: .99rem; height: .99rem; background: var(--g800); transform: rotate(45deg); }
+.tooltip-box .tooltip { display: none; position: absolute; bottom: 2.45rem; left: 50%; z-index: 10000; width: max-content; max-width: 39.3rem; padding: .8rem 1.2rem; border-radius: .3rem; background: var(--g800); transform: translateX(-50%); }
+.tooltip-box .tooltip > div { display: flex; align-items: flex-start; }
+.tooltip-box .tooltip p { font-size: 1.4rem; font-weight: 500; color: #fff; }
+.tooltip-box .tooltip .tooltip-title { flex-shrink: 0; margin-right: .4rem; font-weight: 700; }
+.tooltip-box:hover::after { display: block; }
+.tooltip-box:hover .tooltip { display: flex; }
+.ad-point-container { display: flex; align-items: stretch; margin-top: .8rem; border: 1px solid var(--g200); border-radius: 0 0 .8rem .8rem; }
+.ad-point-container ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; padding: .8rem 2rem 1.6rem 1.6rem; }
+.ad-point-container li { width: 13.2rem; height: 4rem; }
+.ad-point-container.hide li:not(.default) { display: none; }
+.chip { justify-content: space-between; width: 100%; height: 4rem; padding: 0 1.2rem; border-radius: 10rem; outline: 1px solid var(--g300); background: #fff; font-size: 1.3rem; font-weight: 400; color: var(--g700); }
+.chip .ad { color: var(--g500); font-weight: 500; }
+.chip.checked { outline: none; background: var(--purple); color: #fff; }
+.chip.checked .ad { color: #fff; }
+.show-hide-btn { width: 3.2rem; border-left: 1px solid var(--g200); }
+.show-hide-btn button { width: 1.6rem; height: 1.6rem; min-width: 1.6rem; margin: .8rem auto 0; padding: 0; background: var(--i-up) no-repeat center / contain; }
+.show-hide-btn button.hide { background-image: var(--i-down); }
+
+/* Audio 분석 */
+.timeline-area { display: flex; justify-content: space-between; align-items: center; gap: 1.6rem; }
+.section-box { width: 8.6rem; flex-shrink: 0; }
+.section-box button.audio { width: 4rem; height: 4rem; min-width: 4rem; border-radius: 50%; background: var(--g300) var(--i-note) no-repeat center / 2.4rem 2.4rem; }
+.section-box button.audio.play, .section-box button.audio:hover { background: var(--purple) var(--i-play) no-repeat center / 2.4rem 2.4rem; }
+.section-box button.audio.pause { background: var(--purple) var(--i-pause) no-repeat center / 2.4rem 2.4rem; }
+.section-box p { margin: 1rem 0 .9rem; font-size: 1.8rem; font-weight: 500; color: var(--g900); }
+.section-box span { padding: .2rem .6rem .1rem; border-radius: 8px; background-color: var(--purple-bg); font-size: 1.4rem; font-weight: 500; color: #6971e0; }
+.timeline-area .timeline-wrapper { flex: 1; width: 100%; min-width: 0; }
+.time-marker-box { position: relative; margin-top: .6rem; }
+.current-time-line { position: absolute; top: -1rem; z-index: 10; width: .1rem; height: calc(100% + 1rem); background-color: var(--purple); pointer-events: none; }
+.right-area .table-area { margin-top: 2.4rem; }
+.right-area .table-area > div:first-child { display: flex; justify-content: flex-end; align-items: center; min-height: 5.6rem; }
+.right-area .table-area .input-wrapper { width: 27.6rem; }
+.right-area .table-wrapper table { margin-bottom: 0; }
+.right-area .table-wrapper tbody { max-height: 45.8rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--g400) var(--g100); }
+.right-area .table-wrapper tr { cursor: pointer; }
+.right-area th, .right-area td { flex: none; justify-content: flex-start; }
+.right-area th { justify-content: center; }
+.right-area td:nth-child(2), .right-area td:nth-child(3), .right-area td:last-child { justify-content: center; }
+.right-area th:first-child, .right-area td:first-child { width: 4.8rem; padding: 0; justify-content: center; }
+.right-area th:nth-child(2), .right-area td:nth-child(2), .right-area th:nth-child(3), .right-area td:nth-child(3) { width: 8rem; }
+.right-area th:nth-child(4), .right-area td:nth-child(4) { width: 18.4rem; }
+.right-area th:nth-child(5), .right-area td:nth-child(5), .right-area th:nth-child(6), .right-area td:nth-child(6) { width: 10.4rem; }
+.right-area th:last-child, .right-area td:last-child { width: 8.4rem; }
+.right-area tbody td:first-child { visibility: hidden; }
+.right-area tbody td:first-child:has(.active), .right-area tbody tr:hover td:first-child, .right-area .table-nodata td:first-child { visibility: visible; }
+.right-area td:nth-child(4) { font-weight: 500; }
+.right-area td:nth-child(5), .right-area td:nth-child(6), .right-area td:last-child { color: var(--g600); }
+.right-area td span { overflow: hidden; text-overflow: ellipsis; }
+
+/* ================= 알림 ================= */
+#alert { display: none; }
+#alert.active { display: block; }
+#alert.active::before { content: ''; position: fixed; top: 0; left: 0; z-index: 100000; width: 100vw; height: 100vh; background: #000; opacity: .3; }
+.alert-box { position: fixed; top: 50%; left: 50%; z-index: 100000; display: flex; flex-direction: column; justify-content: space-between; align-items: center; width: 31.8rem; min-height: 14.8rem; border: 1px solid var(--g300); border-radius: .6rem; background: #fff; font-size: 1.6rem; white-space: pre-line; transform: translate(-50%, -50%); overflow: hidden; }
+.alert-box .text-container { display: flex; justify-content: center; align-items: center; flex: 1; width: 100%; padding: 2.4rem; text-align: center; }
+.alert-box .button-container { display: flex; justify-content: center; width: 100%; height: 4.8rem; border-top: 1px solid var(--g300); }
+.alert-box .button-container button { width: 100%; border-radius: 0; }
+</style>
+</head>
+<body>
+<div id="main">
+    <div class="main-wrapper">
+        <div class="header-area">
+            <div class="banner" id="banner">
+                <div>
+                    <p>포트폴리오용 미리보기 화면입니다. 서비스명과 모든 데이터는 가상입니다.</p>
+                    <button data-act="banner-close" aria-label="배너 닫기"></button>
+                </div>
+            </div>
+            <div class="header-box">
+                <div class="logo" data-act="home"><span class="logo-mark"><i class="mi" data-i="film"></i></span>Scene Insight</div>
+                <ul class="menu-bar">
+                    <li><span data-act="preview-only">서비스 소개</span></li>
+                    <li><span data-act="home">에피소드 분석</span></li>
+                    <li><span data-act="preview-only">공지사항</span></li>
+                    <li><span data-act="preview-only">관리자</span></li>
+                </ul>
+                <div class="info-wrapper" id="userInfo">
+                    <div class="info-box" data-act="user-toggle"><div class="user-image"></div><p>김데모님</p></div>
+                    <div class="info-box-sub">
+                        <button class="close" data-act="user-toggle" aria-label="닫기"></button>
+                        <div class="sub-title"><div class="user-image"></div><p>김데모님 안녕하세요.</p><p>데모 컴퍼니</p></div>
+                        <button class="logout" data-act="preview-only">로그아웃</button>
+                        <div class="sub-content"><p>최근접속 : 2026.11.30 09:12:45</p><p>접속IP : 192.0.2.10</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="main-view"><div id="view"></div></div>
+        <div class="footer-area">
+            <div class="footer-box">
+                <div class="container">
+                    <div class="logo" data-act="home"><span class="logo-mark"><i class="mi" data-i="film"></i></span>Scene Insight</div>
+                    <ul><li data-act="preview-only">문의하기</li><li data-act="preview-only">개인정보처리방침</li></ul>
+                </div>
+                <div class="copyright">Scene Insight DEMO · 포트폴리오용 미리보기 (더미 데이터)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="alert">
+    <div class="alert-box">
+        <div class="text-container"><div class="message" id="alertMessage"></div></div>
+        <div class="button-container"><button data-act="alert-close">확인</button></div>
+    </div>
+</div>
+
+<script>
+/* ================= 아이콘 (직접 그린 선 아이콘) ================= */
+const svg = (inner, stroke = '#555', width = 1.5) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='${stroke}' stroke-width='${width}' stroke-linecap='round' stroke-linejoin='round'>${inner}</svg>`).replace(/'/g, '%27')}")`
+const PATHS = {
+    down: "<path d='m3 6 5 5 5-5'/>", up: "<path d='m3 10 5-5 5 5'/>", left: "<path d='m10 3-5 5 5 5'/>", right: "<path d='m6 3 5 5-5 5'/>",
+    first: "<path d='m8 3-5 5 5 5M13 3 8 8l5 5'/>", last: "<path d='m8 3 5 5-5 5M3 3l5 5-5 5'/>",
+    search: "<circle cx='7' cy='7' r='4.5'/><path d='m10.5 10.5 3 3'/>", rotate: "<path d='M13 8a5 5 0 1 1-1.5-3.5'/><path d='M13 2.5v3h-3'/>",
+    link: "<path d='M7 9a3 3 0 0 0 4.2 0l2-2A3 3 0 0 0 9 2.8l-.8.8'/><path d='M9 7a3 3 0 0 0-4.2 0l-2 2A3 3 0 0 0 7 13.2l.8-.8'/>",
+    home: "<path d='M2.5 7.5 8 3l5.5 4.5V13H10V9.5H6V13H2.5z'/>", close: "<path d='m4 4 8 8M12 4l-8 8'/>", check: "<path d='m3.5 8.5 3 3 6-7'/>",
+    clock: "<circle cx='8' cy='8' r='5.5'/><path d='M8 5v3l2 1.5'/>", user: "<circle cx='8' cy='6' r='2.5'/><path d='M3 13.5a5 5 0 0 1 10 0'/>",
+    globe: "<circle cx='8' cy='8' r='5.5'/><path d='M2.5 8h11M8 2.5c2 2 2 9 0 11M8 2.5c-2 2-2 9 0 11'/>",
+    play: "<path d='M5.5 3.5v9l7-4.5z' fill='#fff'/>", pause: "<path d='M5.5 4v8M10.5 4v8'/>",
+    note: "<path d='M6 11.5v-8l6-1.5v8'/><circle cx='4.5' cy='11.5' r='1.5'/><circle cx='10.5' cy='10' r='1.5'/>",
+    info: "<circle cx='8' cy='8' r='5.5'/><path d='M8 7.5V11M8 5v.2'/>", film: "<rect x='2.5' y='3' width='11' height='10' rx='1.5'/><path d='M6.5 6v4L10 8z'/>",
+    shield: "<path d='M8 2 3 4v4c0 3 2.2 5 5 6 2.8-1 5-3 5-6V4z'/><path d='m6 8 1.5 1.5L10 7'/>", megaphone: "<path d='M3 6.5v3h2l5 3v-9l-5 3z'/><path d='M12 6.5a2 2 0 0 1 0 3'/>",
+}
+const COLORED = { sep: ['right', '#bebebe'], home: ['home', '#bebebe'], check: ['check', '#fff', 2], play: ['play', '#fff'], pause: ['pause', '#fff', 2.2], note: ['note', '#fff'], clock: ['clock', '#a6a6a6'], user: ['user', '#a6a6a6'], globe: ['globe', '#a6a6a6'] }
+const root = document.documentElement.style
+Object.keys(PATHS).forEach(name => root.setProperty(`--i-${name}`, svg(PATHS[name])))
+Object.entries(COLORED).forEach(([name, [path, stroke, width]]) => root.setProperty(`--i-${name}`, svg(PATHS[path], stroke, width)))
+const mi = name => `<i class="mi" style="--m:${svg(PATHS[name], '#000').replace(/"/g, "'")}"></i>`
+document.querySelectorAll('.mi[data-i]').forEach(el => el.style.setProperty('--m', svg(PATHS[el.dataset.i], '#000')))
+
+/* ================= 더미 데이터 ================= */
+const D = 596 // 샘플 영상 길이(초)
+const VIDEO_URL = 'https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4'
+const POSTER_URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/330px-Big_buck_bunny_poster_big.jpg'
+const TYPES = [['A131', 'AD Marker'], ['A071', 'Audio 분석'], ['A122', '원본IP 활용구간 분석'], ['A301', '광고 분석'], ['A081', 'Seamless VOD']]
+const typeName = code => TYPES.find(([c]) => c === code)?.[1] ?? ''
+const CHANNELS = { '드라마 큐브': ['CUBE', '#6971e0'], '예능 스테이션': ['STATION', '#e0698f'], '키즈 놀이터': ['KIDS', '#e09a2b'], '다큐 플러스': ['DOCU+', '#2f9c84'] }
+const PROGRAMS = [
+    ['P1001', '달빛 정원의 비밀', '드라마 큐브', '드라마', 6], ['P1002', '주말엔 캠핑 클럽', '예능 스테이션', '예능', 5],
+    ['P1003', '꼬마 탐험대 루루', '키즈 놀이터', '애니메이션', 5], ['P1004', '바다의 시간', '다큐 플러스', '다큐멘터리', 4],
+    ['P1005', '오늘도 맑음 식당', '드라마 큐브', '드라마', 6], ['P1006', '퀴즈 온 더 로드', '예능 스테이션', '예능', 4], ['P1007', '별빛 수사대', '드라마 큐브', '드라마', 4],
+].map(([id, nm, ch, genre, count]) => ({ id, nm, ch, genre, count }))
+let seq = 0
+const EPISODES = PROGRAMS.flatMap(pgm => Array.from({ length: pgm.count }, (_, i) => {
+    const seed = seq++
+    // AD Marker·Audio 는 대부분, 나머지 유형은 드문드문 분석된 것으로 만든다.
+    const types = TYPES.filter((_, k) => (k < 2 ? (seed + k) % 4 !== 3 : (seed * (k + 1)) % 5 === 0)).map(([code]) => code)
+    return { pgm, no: i + 1, seed, types: types.length ? types : ['A071'] }
+}))
+const PLATFORMS = [
+    ['B01', '스트림온', '본편 시작 60초 이후, 장면 전환 지점에만 광고를 넣을 수 있습니다.'],
+    ['B02', '웨이브박스', '광고 지점 사이 간격을 90초 이상 유지해야 합니다.'],
+    ['B03', '채널플러스', '대사가 없는 구간에만 광고를 넣을 수 있습니다.'],
+    ['B04', '글로벌뷰', '에피소드당 광고 지점을 최대 7개까지 사용합니다.'],
+]
+const SONGS = [
+    ['새벽 산책', '루미에', 'Daybreak'], ['Blue Hour', 'The Quiet Hours', 'Night Drive'], ['종이비행기', '하람', '사계'], ['Slow Tide', 'Mono Atlas', ''],
+    ['여름의 끝', '서하늘', '사계'], ['Paper Moon Waltz', '노바 트리오', 'Small Room Sessions'], ['밤의 교차로', '루미에', 'Daybreak'], ['Glass Garden', 'Mono Atlas', 'Glass Garden'],
+    ['첫눈 예보', '하람', ''], ['Lantern Road', 'The Quiet Hours', 'Night Drive'], ['느린 인사', '서하늘', '느린 인사'], ['Afterglow Station', '노바 트리오', 'Small Room Sessions'],
+].map(([musicName, artists, album]) => ({ musicName, artists, album }))
+
+const adMark = ep => PLATFORMS.map(([key, name, tip], i) => {
+    const count = 3 + ((ep.seed + i * 2) % 5)
+    return { key, name, tip, marks: Array.from({ length: count }, (_, j) => Math.round(((j + 1) * D) / (count + 1) + ((ep.seed * 13 + i * 7 + j * 29) % 21) - 10)) }
+})
+const audioOf = ep => {
+    const list = []
+    for (let k = 0, t = 14 + (ep.seed % 9); ; k++) {
+        const duration = 18 + ((k * 17 + ep.seed * 5) % 40)
+        if (t + duration > D - 6) break
+        list.push({ i: k, start: t, end: t + duration, duration, ...SONGS[(k + ep.seed * 3) % SONGS.length] })
+        t += duration + 10 + ((k * 11 + ep.seed * 3) % 25)
+    }
+    return list
+}
+
+/* ================= 공통 ================= */
+const $ = (selector, parent = document) => parent.querySelector(selector)
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const pad = n => String(n).padStart(2, '0')
+const hms = sec => { const s = Math.max(0, Math.floor(sec)); return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}` }
+const clamp = (v, min, max) => Math.min(Math.max(v, min), max)
+const chLogo = ch => `<span class="ch-logo" style="color:${CHANNELS[ch][1]}">${CHANNELS[ch][0]}</span>` // p 안에도 들어가므로 span
+const epiTitle = ep => `(${ep.no}화)_본편_${ep.pgm.nm}`
+const showAlert = message => { $('#alertMessage').textContent = message; $('#alert').classList.add('active') }
+const breadcrumb = items => `<div class="breadcrumb"><ul><li><span data-act="home">Home</span></li>${items.map(([name, act]) => `<li class="${act ? '' : 'current'}"><span${act ? ` data-act="${act}"` : ''}>${esc(name)}</span></li>`).join('')}</ul></div>`
+const go = hash => { if (location.hash === hash) route(); else location.hash = hash }
+const detailHash = (tab, ep) => `#/analysis/detail/${tab}?pgmId=${ep.pgm.id}&epiNo=${ep.no}`
+
+/* ================= 에피소드 분석 목록 ================= */
+const EMPTY_COND = { types: [], pgmNm: '' }
+const ls = { cond: { ...EMPTY_COND }, applied: { ...EMPTY_COND }, page: 0, size: 10, dd: '' }
+
+function renderList() {
+    const keyword = ls.applied.pgmNm.trim().toLowerCase()
+    const rows = EPISODES.filter(ep => (!ls.applied.types.length || ls.applied.types.some(code => ep.types.includes(code))) && (!keyword || ep.pgm.nm.toLowerCase().includes(keyword)))
+    const lastPage = Math.max(Math.ceil(rows.length / ls.size) - 1, 0)
+    ls.page = Math.min(ls.page, lastPage)
+    const firstPage = Math.floor(ls.page / 10) * 10
+    const pages = Array.from({ length: Math.min(10, lastPage - firstPage + 1) }, (_, i) => firstPage + i)
+    const selected = ls.cond.types.map(typeName).join(', ')
+    $('#view').innerHTML = `${breadcrumb([['에피소드 분석']])}
+    <div id="analysis" class="analysis"><div class="layout-box">
+        <div class="search-wrap">
+            <div class="select-wrapper">
+                <div class="select-box gray static"><div class="label"><p>전체</p></div></div>
+                <div class="select-box gray static"><div class="label"><p>전체</p></div></div>
+                <div class="select-box gray${ls.dd === 'types' ? ' open' : ''}" data-dd="types">
+                    <div class="label"><p class="${selected ? '' : 'placeholder'}">${selected || '분석유형 선택'}</p></div>
+                    <div class="option"><ul>${TYPES.map(([code, name]) => `<li class="${ls.cond.types.includes(code) ? 'selected' : ''}" data-act="type" data-v="${code}"><span class="cb"></span>${name}</li>`).join('')}</ul></div>
+                </div>
+                <div class="input-wrapper"><input class="search-input" id="pgmNm" value="${esc(ls.cond.pgmNm)}" placeholder="프로그램명을 입력하세요"><button class="search-icon" data-act="search" aria-label="검색"></button></div>
+            </div>
+            <div class="button-area"><button class="small white reset-btn" data-act="reset" aria-label="검색 조건 초기화"></button><button class="middle black" data-act="search">검색</button></div>
+        </div>
+        <div class="table-area">
+            <div class="table-header">
+                <div class="total">총 <b>${rows.length.toLocaleString()}</b>개</div>
+                <div class="select-box short round${ls.dd === 'size' ? ' open' : ''}" data-dd="size">
+                    <div class="label"><p>${ls.size}개씩 보기</p></div>
+                    <div class="option"><ul>${[10, 30, 50].map(n => `<li class="${ls.size === n ? 'selected' : ''}" data-act="size" data-v="${n}">${n}개씩</li>`).join('')}</ul></div>
+                </div>
+            </div>
+            <div class="table-wrapper"><table>
+                <thead><tr><th>NO.</th><th>프로그램</th><th>에피소드</th><th>채널</th><th>장르</th><th>분석유형</th></tr></thead>
+                <tbody>${rows.length ? rows.slice(ls.page * ls.size, (ls.page + 1) * ls.size).map((ep, i) => `<tr>
+                    <td>${rows.length - ls.page * ls.size - i}</td>
+                    <td><div class="pgm">${chLogo(ep.pgm.ch)}<span class="click ellipsis" data-act="open" data-pgm="${ep.pgm.id}" data-epi="${ep.no}">${esc(ep.pgm.nm)}</span></div></td>
+                    <td>${ep.no}화</td><td>${ep.pgm.ch}</td><td>${ep.pgm.genre}</td>
+                    <td>${ep.types.map(code => `<span class="badge">${typeName(code)}</span>`).join('')}</td>
+                </tr>`).join('') : '<tr class="table-nodata"><td>검색 결과가 없습니다.</td></tr>'}</tbody>
+            </table></div>
+            <div id="tablePagination">
+                <button class="first" data-act="page" data-v="0" aria-label="처음"></button><button class="prev" data-act="page" data-v="${Math.max(ls.page - 1, 0)}" aria-label="이전"></button>
+                <ul class="page">${pages.map(p => `<li class="${p === ls.page && rows.length ? 'current' : ''}" data-act="page" data-v="${p}">${p + 1}</li>`).join('')}</ul>
+                <button class="next" data-act="page" data-v="${Math.min(ls.page + 1, lastPage)}" aria-label="다음"></button><button class="last" data-act="page" data-v="${lastPage}" aria-label="마지막"></button>
+            </div>
+        </div>
+    </div></div>`
+}
+function search() {
+    ls.applied = { types: [...ls.cond.types], pgmNm: ls.cond.pgmNm }
+    ls.page = 0
+    ls.dd = ''
+    renderList()
+}
+
+/* ================= 분석 상세 ================= */
+const TABS = [['overview', 'Overview', ''], ['admarker', 'AD Marker', 'A131'], ['audio', 'Audio 분석', 'A071'], ['originalip', '원본IP 활용구간 분석', 'A122'], ['advertise', '광고 분석', 'A301'], ['seamless', 'Seamless VOD', 'A081']]
+const READY_TABS = ['overview', 'admarker', 'audio']
+let cur = null // 현재 상세 화면 { tab, ep, ad, audio }
+let ds = {} // 상세 화면 상태
+let drag = null
+let lastSig = ''
+
+const video = () => $('#video')
+const now = () => video()?.currentTime ?? 0
+const playing = () => { const v = video(); return !!v && !v.paused && !v.ended }
+function seek(sec, play = true) {
+    const v = video()
+    if (!v) return
+    v.currentTime = clamp(sec, 0, D - 0.1)
+    if (play) v.play().catch(() => {})
+    else v.pause()
+}
+
+function renderDetail(tabId, query) {
+    const ep = EPISODES.find(item => item.pgm.id === query.get('pgmId') && String(item.no) === query.get('epiNo')) ?? EPISODES[0]
+    const enabled = ([id, , code]) => !code || ep.types.includes(code)
+    const tab = READY_TABS.includes(tabId) && enabled(TABS.find(([id]) => id === tabId)) ? tabId : 'overview'
+    cur = { tab, ep, ad: adMark(ep), audio: audioOf(ep) }
+    ds = { range: [0, D], playKey: '', checked: '', fold: {}, sel: null, bgm: 'NONE', reqKw: '', open: false, dragT: null }
+    lastSig = ''
+    const episodes = EPISODES.filter(item => item.pgm === ep.pgm)
+    const left = `<div class="left-area">
+        <div class="video-box">
+            <div class="video-player"><video id="video" controls playsinline preload="metadata" poster="${POSTER_URL}"><source src="${VIDEO_URL}" type="video/mp4"></video></div>
+            <div class="info"><p>${esc(epiTitle(ep))}</p><p>${hms(D)} <span>본편</span></p></div>
+        </div>
+        <div class="slide-box">
+            <p>리스트 (${episodes.length})</p>
+            <div class="slide">
+                <button class="prev" data-act="slide" data-v="-1" aria-label="이전 에피소드"></button>
+                <div class="slide-track" id="slideTrack">${episodes.map(item => `<div class="video-list${item === ep ? ' play' : ''}" data-act="open" data-pgm="${item.pgm.id}" data-epi="${item.no}">
+                    <div class="thumbnail" style="background:linear-gradient(135deg, hsl(${(item.seed * 47) % 360} 45% 64%), hsl(${(item.seed * 47 + 40) % 360} 50% 42%))">EP ${pad(item.no)}
+                        <span class="time">${hms(D)}</span><div class="layer">${item.types.map(typeName).join(' · ')}</div>
+                    </div>
+                    <div class="title">${esc(epiTitle(item))}</div>
+                </div>`).join('')}</div>
+                <button class="next" data-act="slide" data-v="1" aria-label="다음 에피소드"></button>
+            </div>
+        </div>
+    </div>`
+    const total = `<div><div class="input-wrapper"><input id="timeInput" value="00:00:00" maxlength="8" aria-label="현재 재생 시간"></div><p>Total ${hms(D).split(':').map(v => `<span>${v}</span>`).join('')}</p></div>`
+    const right = {
+        overview: () => {
+            const names = [...new Set(cur.audio.map(a => a.musicName))]
+            const hasAudio = ep.types.includes('A071')
+            const summary = `${ep.types.slice(0, 2).map(typeName).join(', ')}${ep.types.length > 2 ? ` 외 총 ${ep.types.length - 2}개의 ` : ' '}`
+            const none = '<p>해당 에피소드의 분석이 진행되지 않았습니다.</p>'
+            return `<div class="right-area">
+                <div><p>${mi('film')}분석 결과 요약</p><p><span class="hover">${esc(epiTitle(ep))}</span>에서 <span class="hover">${summary}</span>분석이 완료되었습니다.</p></div>
+                <div><p>${mi('shield')}AI심의 분석</p>${none}</div>
+                <div><p>${mi('note')}Audio 분석</p>${hasAudio ? `<p>오디오 구간을 확인하여 <span class="hover">${names.length > 3 ? `${names.slice(0, 3).join(', ')} 외 총 ${names.length - 3}개의 ` : `${names.join(', ')} `}음원 분석에 성공</span>하였습니다.</p>
+                    <span class="more" data-act="tab" data-v="audio">더 자세히${mi('right')}</span>` : none}</div>
+                <div><p>${mi('megaphone')}광고 분석</p>${none}</div>
+            </div>`
+        },
+        admarker: () => `<div class="right-area"><div class="content-area">
+            <div class="top-content"><p>총 <span>${cur.ad.reduce((sum, p) => sum + p.marks.length, 0)}</span>개</p>${total}</div>
+            <div class="ad-marker" id="tl"></div>
+        </div></div>`,
+        audio: () => `<div class="right-area">
+            <div class="content-area">
+                <div class="top-content"><p>총 <span>${cur.audio.length}</span>개 음원이 분석되었습니다.</p>${total}</div>
+                <div class="timeline-area" id="tl"></div>
+            </div>
+            <div class="table-area">
+                <div><div class="input-wrapper"><input class="search-input" id="audioKw" placeholder="음원명, 가수를 입력해주세요."><button class="search-icon" data-act="audio-search" aria-label="검색"></button></div></div>
+                <div id="tbl"></div>
+            </div>
+        </div>`,
+    }
+    $('#view').innerHTML = `${breadcrumb([['에피소드 분석', 'home'], [ep.pgm.nm]])}
+    <div class="analysis-detail" id="analysisDetail"><div class="layout-box">
+        <div id="TabWrapper">${TABS.map(item => `<div class="tab${item[0] === tab ? ' active' : ''}${enabled(item) ? '' : ' disabled'}" data-act="tab" data-v="${item[0]}"><p>${item[1]}</p></div>`).join('')}</div>
+        <span class="detail-description">※ 분석완료된 서비스 탭만 활성화됩니다.</span>
+        <div class="title-wrapper">
+            <p><span class="icon">${chLogo(ep.pgm.ch)}</span><span class="title">${esc(ep.pgm.nm)}</span><span class="genre">${ep.pgm.genre}</span></p>
+            <button class="white share" data-act="share">공유하기</button>
+        </div>
+        <div class="content-wrapper${tab === 'overview' ? ' overview' : ''}">${left}${right[tab]()}</div>
+    </div></div>`
+
+    const v = video()
+    v.volume = 0.25
+    v.addEventListener('timeupdate', onTime)
+    v.addEventListener('play', onPlayState)
+    v.addEventListener('pause', onPlayState)
+    $('source', v).addEventListener('error', () => v.parentElement.classList.add('error'))
+    const track = $('#slideTrack')
+    track.scrollLeft = Math.max(episodes.indexOf(ep) * 224 - 112, 0)
+    sync()
+}
+
+/* 구간 슬라이더 · 눈금 · 분석 구간 마크업 */
+const sliderHtml = () => '<div class="slider-container"><div class="slider-body" data-drag="body"></div><div class="slider-handle h1" data-drag="h1"></div><div class="slider-handle h2" data-drag="h2"></div></div>'
+function scaleHtml(withMarker) {
+    // 샘플 영상이 12분보다 짧아 큰 눈금은 항상 1분 간격이다.
+    let ticks = ''
+    for (let t = 0; t <= D; t += 60) ticks += `<div class="standard-scale" style="left:${(t / D) * 100}%"><div class="standard-scale-time-text">${hms(t)}</div><div></div></div>`
+    for (let t = 30; t <= D; t += 60) ticks += `<div class="scale scale-short" style="left:${(t / D) * 100}%"></div>`
+    return `<div class="timeline-container"><div class="timeline-scales-wrapper" data-act="tl-click"><div class="timeline-scales">${withMarker ? '<div class="current-time" data-drag="cur"></div>' : ''}${ticks}</div></div></div>`
+}
+const rangeHtml = (start, end, active, attrs) => `<div class="timeRange${active ? ' active' : ''}" data-s="${start}" data-e="${end}" ${attrs}></div>`
+
+function renderDyn() {
+    const tl = $('#tl')
+    if (!tl) return
+    if (cur.tab === 'admarker') {
+        tl.innerHTML = `<div class="scale-head">${sliderHtml()}${scaleHtml(false)}</div>
+        <div><ul>${cur.ad.map(p => {
+            const active = ds.playKey === p.key
+            const fold = ds.fold[p.key] !== false
+            return `<li>
+                <div class="channel-wrapper">
+                    <div class="btn-wrap${active ? '' : ' none'}"><button class="play${active && playing() ? ' pause' : ''}" data-act="ad-channel" data-key="${p.key}" aria-label="${p.name} 광고 지점 이어 보기"></button></div>
+                    <div class="channel"><div class="channel-name"><p>${p.name}</p><div>AD Point<div class="tooltip-box">${mi('info')}<div class="tooltip small"><div><p class="tooltip-title">${p.name} :</p><p class="tooltip-message">${p.tip}</p></div></div></div></div></div></div>
+                </div>
+                <div class="timeline-wrapper"><div>
+                    <div class="timeMarkerWrapper">${p.marks.map(start => rangeHtml(start, start + 5, active, `data-act="ad-mark" data-key="${p.key}" data-v="${start}"`)).join('')}</div>
+                    <div class="ad-point-container${fold ? ' hide' : ''}">
+                        <ul>${p.marks.map((start, i) => `<li class="${i <= 2 ? 'default' : ''}"><button class="chip${ds.checked === `${p.key}_${start}` ? ' checked' : ''}" data-act="ad-mark" data-key="${p.key}" data-v="${start}"><span class="ad">AD ${i + 1}</span><span>${hms(start)}</span></button></li>`).join('')}</ul>
+                        <div class="show-hide-btn"><button class="${p.marks.length <= 3 ? 'display-none' : fold ? 'hide' : 'show'}" data-act="ad-fold" data-key="${p.key}" aria-label="광고 지점 접기/펼치기"></button></div>
+                    </div>
+                </div></div>
+            </li>`
+        }).join('')}</ul></div>`
+    } else if (cur.tab === 'audio') {
+        const keyword = ds.reqKw.toLowerCase()
+        const found = keyword ? cur.audio.filter(a => a.musicName.toLowerCase().includes(keyword) || a.artists.toLowerCase().includes(keyword)) : cur.audio
+        const list = keyword || ds.open ? found : found.slice(0, 7)
+        const percent = ((cur.audio.reduce((sum, a) => sum + a.duration, 0) / D) * 100).toFixed(1)
+        tl.innerHTML = `<div class="section-box"><button class="audio ${ds.bgm === 'PLAY' ? 'pause' : ds.bgm === 'PAUSE' ? 'play' : ''}" data-act="bgm" aria-label="BGM 구간 이어 듣기"></button><p>BGM</p><span>${percent}%</span></div>
+        <div class="timeline-wrapper">
+            <div>${sliderHtml()}</div><div>${scaleHtml(true)}</div>
+            <div class="time-marker-box"><div class="current-time-line"></div><div class="timeMarkerWrapper">${found.map(a => rangeHtml(a.start, a.end, ds.bgm !== 'NONE', `data-act="audio-row" data-v="${a.i}"`)).join('')}</div></div>
+        </div>`
+        const cell = v => `<span title="${esc(v)}">${esc(v || '정보 없음')}</span>`
+        const body = $('#tbl tbody')
+        const scrollTop = body?.scrollTop ?? 0
+        $('#tbl').innerHTML = `<div class="table-wrapper x-hidden"><table>
+            <thead><tr><th></th><th>IN</th><th>OUT</th><th>음원명</th><th>가수</th><th>앨범</th><th>Duration</th></tr></thead>
+            <tbody>${list.length ? list.map(a => `<tr data-act="audio-row" data-v="${a.i}">
+                <td><div class="${ds.sel === a.i ? 'active' : ''}"><button class="play${ds.sel === a.i && playing() ? ' pause' : ''}" tabindex="-1"></button></div></td>
+                <td>${hms(a.start)}</td><td>${hms(a.end)}</td><td>${cell(a.musicName)}</td><td>${cell(a.artists)}</td><td>${cell(a.album)}</td><td>${a.duration}초</td>
+            </tr>`).join('') : '<tr class="table-nodata"><td>검색 결과가 없습니다.</td></tr>'}</tbody>
+        </table></div>${cur.audio.length > 6 && !ds.open && !keyword ? '<button class="all" data-act="audio-all"><span>음원</span> 전체보기</button>' : ''}`
+        $('#tbl tbody').scrollTop = scrollTop
+    }
+    layout()
+}
+
+/* 보이는 구간(range)에 맞춰 슬라이더·눈금·분석 구간 위치를 잡는다. */
+function layout() {
+    const [s, e] = ds.range
+    const len = e - s
+    const pct = v => `${v * 100}%`
+    document.querySelectorAll('.slider-body').forEach(el => { el.style.left = pct(s / D); el.style.width = pct(len / D) })
+    document.querySelectorAll('.slider-handle.h1').forEach(el => (el.style.left = pct(s / D)))
+    document.querySelectorAll('.slider-handle.h2').forEach(el => (el.style.left = pct(e / D)))
+    document.querySelectorAll('.timeline-scales').forEach(el => { el.style.width = pct(D / len); el.style.marginLeft = pct(-s / len) })
+    document.querySelectorAll('.timeRange').forEach(el => { el.style.left = pct((el.dataset.s - s) / len); el.style.width = pct((el.dataset.e - el.dataset.s) / len) })
+    tick()
+}
+
+/* 재생 시간에 따라 바뀌는 부분만 고친다. */
+function tick() {
+    const t = ds.dragT ?? now()
+    const input = $('#timeInput')
+    if (input && document.activeElement !== input) input.value = hms(t)
+    const marker = $('.current-time')
+    if (marker) marker.style.left = `${(t / D) * 100}%`
+    const line = $('.current-time-line')
+    if (line) {
+        const ratio = (t - ds.range[0]) / (ds.range[1] - ds.range[0])
+        line.style.left = `${ratio * 100}%`
+        line.style.display = ratio < 0 || ratio > 1 ? 'none' : 'block'
+    }
+}
+
+/* 상태가 바뀌었을 때만 타임라인·목록을 다시 그린다. */
+function sync() {
+    const sig = JSON.stringify([ds.sel, ds.bgm, ds.playKey, ds.checked, ds.fold, ds.reqKw, ds.open, playing()])
+    if (sig !== lastSig) {
+        lastSig = sig
+        renderDyn()
+    } else tick()
+}
+
+function onTime() {
+    const t = now()
+    if (cur.tab === 'audio') {
+        if (ds.bgm === 'NONE') ds.sel = cur.audio.find(a => a.start <= t && a.end >= t)?.i ?? null
+        else if (ds.bgm === 'PLAY' && ds.sel != null && t > cur.audio[ds.sel].end) {
+            // BGM 이어 듣기: 구간이 끝나면 다음 구간으로 건너뛰고, 마지막 구간이면 멈춘다.
+            const next = cur.audio[ds.sel + 1]
+            if (next) { ds.sel = next.i; seek(next.start) }
+            else { ds.bgm = 'NONE'; ds.sel = null; video().pause() }
+        }
+    } else if (cur.tab === 'admarker' && ds.playKey && playing()) {
+        const marks = cur.ad.find(p => p.key === ds.playKey).marks
+        const index = marks.indexOf(Number(ds.checked.split('_')[1]))
+        if (index >= 0 && t > marks[index] + 5) {
+            const next = marks[index + 1]
+            if (next != null) { ds.checked = `${ds.playKey}_${next}`; seek(next) }
+            else { ds.playKey = ''; ds.checked = ''; video().pause() }
+        }
+    }
+    sync()
+}
+function onPlayState() {
+    if (cur.tab === 'audio' && ds.bgm !== 'NONE') ds.bgm = playing() ? 'PLAY' : 'PAUSE'
+    sync()
+}
+/* 눈금을 누르거나 현재 위치 표시를 끌면: 멈추고, 선택을 풀고, 그 시간으로 옮긴다. */
+function timelineSeek(t) {
+    ds.sel = null
+    ds.bgm = 'NONE'
+    ds.checked = ''
+    ds.playKey = ''
+    seek(t, false)
+    sync()
+}
+function commitTime(input) {
+    const value = input.value.trim()
+    const digits = value.replace(/\D/g, '')
+    const parts = value.includes(':') ? value.split(':').map(Number) : digits.length === 6 ? [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].map(Number) : [0, 0, parseInt(digits, 10)]
+    const sec = parts.reduce((sum, n) => sum * 60 + n, 0)
+    if (Number.isFinite(sec) && sec <= D && sec !== Math.floor(now())) seek(sec)
+    input.value = hms(now())
+}
+
+/* ================= 화면 전환 ================= */
+function route() {
+    const [path, query = ''] = location.hash.slice(1).split('?')
+    const detail = path.match(/^\/analysis\/detail(?:\/(\w+))?/)
+    if (detail) renderDetail(detail[1], new URLSearchParams(query))
+    else { cur = null; renderList() }
+    $('#main').scrollTo({ top: 0 })
+}
+
+/* ================= 이벤트 ================= */
+const ACTIONS = {
+    home: () => go('#/analysis'),
+    'preview-only': () => showAlert('미리보기에서는 제공하지 않는 기능입니다.'),
+    'alert-close': () => $('#alert').classList.remove('active'),
+    'banner-close': () => $('#banner').remove(),
+    'user-toggle': () => $('#userInfo').classList.toggle('open'),
+    // 목록
+    type: el => { ls.cond.types = ls.cond.types.includes(el.dataset.v) ? ls.cond.types.filter(code => code !== el.dataset.v) : [...ls.cond.types, el.dataset.v]; renderList() },
+    size: el => { ls.size = Number(el.dataset.v); ls.page = 0; ls.dd = ''; renderList() },
+    page: el => { ls.page = Number(el.dataset.v); renderList() },
+    search,
+    reset: () => { ls.cond = { ...EMPTY_COND }; renderList() },
+    open: el => {
+        const ep = EPISODES.find(item => item.pgm.id === el.dataset.pgm && String(item.no) === el.dataset.epi)
+        if (ep !== cur?.ep) go(detailHash('overview', ep)) // 보고 있는 에피소드를 다시 누르면 그대로 둔다.
+    },
+    // 상세
+    tab: el => {
+        if (el.classList.contains('disabled') || el.dataset.v === cur.tab) return
+        if (READY_TABS.includes(el.dataset.v)) go(detailHash(el.dataset.v, cur.ep))
+        else showAlert('미리보기에서는 제공하지 않는 화면입니다.')
+    },
+    share: () => (navigator.clipboard?.writeText(location.href) ?? Promise.resolve()).catch(() => {}).then(() => showAlert('주소가 복사되었습니다.\n원하는 곳에 붙여넣기(Ctrl+V)해주세요.')),
+    slide: el => $('#slideTrack').scrollBy({ left: Number(el.dataset.v) * 224 }),
+    'tl-click': (el, event) => {
+        const rect = el.getBoundingClientRect()
+        timelineSeek(ds.range[0] + ((event.clientX - rect.left) / rect.width) * (ds.range[1] - ds.range[0]))
+    },
+    'ad-mark': el => {
+        if (ds.playKey !== el.dataset.key) ds.playKey = ''
+        ds.checked = `${el.dataset.key}_${el.dataset.v}`
+        seek(Number(el.dataset.v))
+        sync()
+    },
+    'ad-channel': el => {
+        const { key } = el.dataset
+        if (ds.playKey === key) playing() ? video().pause() : video().play().catch(() => {})
+        else {
+            const first = cur.ad.find(p => p.key === key).marks[0]
+            ds.playKey = key
+            ds.checked = `${key}_${first}`
+            seek(first)
+        }
+        sync()
+    },
+    'ad-fold': el => { ds.fold[el.dataset.key] = ds.fold[el.dataset.key] === false; sync() },
+    'audio-row': el => {
+        const item = cur.audio[el.dataset.v]
+        if (ds.sel === item.i && el.tagName === 'TR') playing() ? video().pause() : video().play().catch(() => {})
+        else { ds.sel = item.i; seek(item.start) }
+        sync()
+    },
+    'audio-all': () => { ds.open = true; sync() },
+    'audio-search': () => { ds.reqKw = $('#audioKw').value.trim(); sync() },
+    bgm: () => {
+        if (ds.bgm === 'PLAY') video().pause()
+        else if (ds.bgm === 'PAUSE') video().play().catch(() => {})
+        else if (cur.audio.length) { ds.bgm = 'PLAY'; ds.sel = 0; seek(cur.audio[0].start) }
+        sync()
+    },
+}
+
+document.addEventListener('click', event => {
+    const dropdown = event.target.closest('[data-dd]')
+    const target = event.target.closest('[data-act]')
+    if (!cur) {
+        // 선택 상자: 라벨을 누르면 여닫고, 바깥을 누르면 닫는다.
+        const next = dropdown && !event.target.closest('.option') ? (ls.dd === dropdown.dataset.dd ? '' : dropdown.dataset.dd) : dropdown ? ls.dd : ''
+        if (next !== ls.dd) { ls.dd = next; if (!target) renderList() }
+    }
+    if (!event.target.closest('#userInfo')) $('#userInfo').classList.remove('open')
+    if (target) ACTIONS[target.dataset.act]?.(target, event)
+})
+document.addEventListener('input', event => { if (event.target.id === 'pgmNm') ls.cond.pgmNm = event.target.value })
+document.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return
+    if (event.target.id === 'pgmNm') search()
+    else if (event.target.id === 'audioKw') ACTIONS['audio-search']()
+    else if (event.target.id === 'timeInput') event.target.blur()
+})
+document.addEventListener('focusin', event => { if (event.target.id === 'timeInput') event.target.select() })
+document.addEventListener('focusout', event => { if (event.target.id === 'timeInput') commitTime(event.target) })
+
+/* 구간 슬라이더(몸통·양쪽 손잡이)와 현재 위치 표시 끌기 */
+document.addEventListener('mousedown', event => {
+    const el = event.target.closest('[data-drag]')
+    if (!el) return
+    event.preventDefault()
+    const box = el.closest(el.dataset.drag === 'cur' ? '.timeline-scales-wrapper' : '.slider-container')
+    drag = { type: el.dataset.drag, x: event.clientX, s: ds.range[0], e: ds.range[1], rect: box.getBoundingClientRect() }
+})
+document.addEventListener('mousemove', event => {
+    if (!drag) return
+    if (drag.type === 'cur') {
+        ds.dragT = clamp(drag.s + ((event.clientX - drag.rect.left) / drag.rect.width) * (drag.e - drag.s), drag.s, drag.e)
+        return tick()
+    }
+    const moved = ((event.clientX - drag.x) / drag.rect.width) * D
+    const min = D * 0.1 // 보이는 구간은 전체의 10% 아래로 줄어들지 않는다.
+    const len = drag.e - drag.s
+    if (drag.type === 'body') { const start = clamp(drag.s + moved, 0, D - len); ds.range = [start, start + len] }
+    else if (drag.type === 'h1') ds.range = [clamp(drag.s + moved, 0, drag.e - min), drag.e]
+    else ds.range = [drag.s, clamp(drag.e + moved, drag.s + min, D)]
+    layout()
+})
+document.addEventListener('mouseup', () => {
+    if (drag?.type === 'cur' && ds.dragT != null) {
+        const t = ds.dragT
+        ds.dragT = null
+        timelineSeek(t)
+    }
+    drag = null
+})
+
+window.addEventListener('hashchange', route)
+route()
+</script>
+</body>
+</html>

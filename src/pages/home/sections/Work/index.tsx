@@ -25,7 +25,7 @@ const Work = () => {
         index="01"
         label="SELECTED WORK"
         title="대표 작업"
-        note={isCompact ? '제목을 누르면 자세히 보입니다' : '제목에 마우스를 올리면 자세히 보입니다'}
+        note={isCompact ? '프로젝트명을 눌러 상세 내용을 확인해 보세요' : '프로젝트명에 마우스를 올려 상세 내용을 확인해 보세요'}
       />
       {isCompact ? (
         <WorkAccordion openId={selectedId} onChange={setSelectedId} />

@@ -16,7 +16,8 @@ interface WorkTabsProps {
 
 /**
  * 대표 작업 목록(세로 탭)과 미리보기(탭 패널). 1024px 이상에서 쓴다.
- * 제목에 마우스를 올리거나 클릭하면 고르고, 키보드는 위·아래 방향키와 Home·End로 고른다(WAI-ARIA 탭 패턴).
+ * 제목 둘레에 마우스를 올리면 바로 고르고, 줄을 클릭해도 고른다. 키보드는 위·아래 방향키와 Home·End로 고른다(WAI-ARIA 탭 패턴).
+ * 마우스 올림은 줄 전체가 아니라 제목(styles.scss에서 둘레를 넓힌 영역)에만 건다. 회사명 쪽에서는 바뀌지 않는다.
  */
 const WorkTabs = ({ activeId, onSelect }: WorkTabsProps) => {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -61,13 +62,15 @@ const WorkTabs = ({ activeId, onSelect }: WorkTabsProps) => {
               aria-controls={PANEL_ID}
               tabIndex={isActive ? 0 : -1}
               onClick={() => onSelect(work.id)}
-              onMouseEnter={() => onSelect(work.id)}
             >
               <span className="work__tab-no" aria-hidden>
                 {toOrderNumber(index)}
               </span>
               {/* 일정은 상세의 "일정:" 줄에 있어서 제목 옆에는 회사만 둔다 */}
-              <span className="work__tab-title">{work.title}</span> <span className="work__tab-meta">{work.company}</span>
+              <span className="work__tab-title" onMouseEnter={() => onSelect(work.id)}>
+                {work.title}
+              </span>{' '}
+              <span className="work__tab-meta">{work.company}</span>
             </button>
           )
         })}

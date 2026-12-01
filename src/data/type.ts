@@ -76,6 +76,8 @@ export interface Work {
   imageUrl?: string
   /** 뷰어에서 대표 화면 다음에 넘겨 볼 화면 캡처 주소 */
   images?: string[]
+  /** true면 뷰어에서 대표 화면(imageUrl)은 빼고 images만 보여준다. 썸네일 이미지가 뷰어로 크게 볼 만한 화면이 아닐 때 쓴다 */
+  viewerImagesOnly?: boolean
   /** 케이스 스터디 주소. 있을 때만 버튼을 보여준다 */
   caseUrl?: string
   /** 직접 눌러 볼 수 있는 샘플 화면 주소(public/samples/). 있을 때만 "샘플 화면 보기" 버튼을 보여준다 */

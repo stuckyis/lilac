@@ -141,9 +141,17 @@ export const WORKS: Work[] = [
       'Video.js 기반 VOD 플레이어 공통 컴포넌트를 개발하고 재생 시간·AI 분석 구간 타임라인 연동 구조 설계',
       '공지사항 등록·수정 기능 구현, 사용자 관리 등 운영 화면 개발',
     ],
-    tags: ['React.js', 'TypeScript', 'Recoil', 'Video.js', 'CKEditor', 'Webpack', 'SCSS', 'Figma'],
+    tags: ['React.js', 'TypeScript', 'Recoil', 'Video.js', 'CKEditor', 'SCSS', 'Figma'],
     tone: TONE.MINT,
     imageUrl: '/images/works/cj-enm-genii.webp',
+    // 샘플 화면: 에피소드 분석 목록, 분석 상세 Overview·AD Marker·Audio 분석
+    images: [
+      '/images/works/cj-enm-genii-2.webp',
+      '/images/works/cj-enm-genii-3.webp',
+      '/images/works/cj-enm-genii-4.webp',
+      '/images/works/cj-enm-genii-5.webp',
+    ],
+    sampleUrl: '/samples/cj-enm-genii.html',
   },
   {
     id: 'tving-backoffice',
@@ -159,9 +167,21 @@ export const WORKS: Work[] = [
       'S3 이미지 업로드 적용',
       'i18next 한/영 다국어 적용 및 성능 개선',
     ],
-    tags: ['React.js', 'TypeScript', 'Recoil', 'TanStack Table', 'i18next', 'AWS S3 SDK', 'Axios', 'Webpack', 'SCSS'],
+    tags: ['React.js', 'TypeScript', 'Recoil', 'Video.js', 'TanStack Table', 'i18next', 'AWS S3 SDK', 'SCSS'],
     tone: TONE.BUTTER,
     imageUrl: '/images/works/tving-backoffice.webp',
+    // 샘플 화면: 채널 관리 목록·상세, 홈 편성 관리 주간 스케줄·리스트·편성 상세, 팝업 관리 목록·상세·등록
+    images: [
+      '/images/works/tving-backoffice-2.webp',
+      '/images/works/tving-backoffice-3.webp',
+      '/images/works/tving-backoffice-4.webp',
+      '/images/works/tving-backoffice-5.webp',
+      '/images/works/tving-backoffice-6.webp',
+      '/images/works/tving-backoffice-7.webp',
+      '/images/works/tving-backoffice-8.webp',
+      '/images/works/tving-backoffice-9.webp',
+    ],
+    sampleUrl: '/samples/tving-backoffice.html',
   },
   {
     id: 'spotv-asia',
@@ -179,6 +199,15 @@ export const WORKS: Work[] = [
     tags: ['Spring Boot', 'JavaScript', 'MySQL', 'Vue.js', 'Storybook'],
     tone: TONE.LILAC_SOFT,
     imageUrl: '/images/works/spotv-asia.webp',
+    // 사용자가 보낸 실제 서비스 화면(홈·SCHEDULE·NEWS·OUR PARTNERS). 누구나 볼 수 있는 공개 사이트라 블러 없이 원본 그대로 쓴다.
+    // 썸네일은 크게 볼 필요가 없어 뷰어에는 이 4장만 보인다
+    images: [
+      '/images/works/spotv-asia-2.webp',
+      '/images/works/spotv-asia-3.webp',
+      '/images/works/spotv-asia-4.webp',
+      '/images/works/spotv-asia-5.webp',
+    ],
+    viewerImagesOnly: true,
     siteUrl: 'https://www.spotvasia.com/',
   },
   {
@@ -196,9 +225,20 @@ export const WORKS: Work[] = [
       '종목별 경기 일정·스코어 화면 및 선호 팀·리그 설정, 경기 알림 기능 개발',
       'LIVE·VOD·멀티뷰 시청 통계 및 채팅 참여 통계 전송 기능 개발',
     ],
-    tags: ['Vue.js', 'Vuex', 'Vue Router', 'Webpack', 'Sendbird SDK', 'Less', 'Video.js'],
+    tags: ['Vue.js', 'Vuex', 'Vue Router', 'Sendbird SDK', 'Less', 'Video.js'],
     tone: TONE.PEACH,
     imageUrl: '/images/works/spotv-now.webp',
+    // 사용자가 보낸 실제 서비스 화면: 홈, 일정 MY팀 추가, 일정 오늘의 경기, VOD 재생, 채널 편성표(사이트 로고·계정·하단 회사 정보는 블러 처리),
+    // 멀티뷰 샘플 화면(가상 데이터라 블러 없음). 썸네일은 크게 볼 필요가 없어 뷰어에는 이 6장만 보인다
+    images: [
+      '/images/works/spotv-now-2.webp',
+      '/images/works/spotv-now-3.webp',
+      '/images/works/spotv-now-4.webp',
+      '/images/works/spotv-now-5.webp',
+      '/images/works/spotv-now-6.webp',
+      '/images/works/spotv-now-7.webp',
+    ],
+    viewerImagesOnly: true,
     siteUrl: 'https://spotvnow.co.kr/',
   },
 ]
@@ -212,6 +252,13 @@ export const MORE_WORKS: MoreWork[] = [
     tone: TONE.LILAC_SOFT,
     // 사용자가 보낸 채널 상세 화면. AWS 계정 번호(ARN)·배포 ID·도메인은 가렸다
     imageUrl: '/images/works/ostream-coupangplay.webp',
+    // 사용자가 보낸 대시보드·채널 목록·VOD 콘텐츠 목록·파일 업로드 화면. 로고·계정·목록 데이터(ID·이름·파일 경로·현황 숫자)는 블러 처리했다
+    images: [
+      '/images/works/ostream-coupangplay-2.webp',
+      '/images/works/ostream-coupangplay-3.webp',
+      '/images/works/ostream-coupangplay-4.webp',
+      '/images/works/ostream-coupangplay-5.webp',
+    ],
   },
   {
     title: 'LG전자 정밀금형센터 생산관제 실시간 시스템',
@@ -219,6 +266,8 @@ export const MORE_WORKS: MoreWork[] = [
     year: '2018',
     tone: TONE.MINT_SOFT,
     imageUrl: '/images/works/lg-mold-monitoring.webp',
+    // 사용자가 보낸 설비 가동 현황·발주 접수 현황·가동률 화면(약 400px). 2배로 키우고 가장자리를 또렷하게 했다
+    images: ['/images/works/lg-mold-monitoring-2.webp', '/images/works/lg-mold-monitoring-3.webp', '/images/works/lg-mold-monitoring-4.webp'],
   },
   { title: 'KT Sat GNOC 운용지원시스템', company: '트리포스', year: '2016', tone: TONE.BUTTER_SOFT, imageUrl: '/images/works/kt-sat-gnoc.webp' },
 ]

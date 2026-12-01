@@ -28,7 +28,10 @@ const WorkDetail = ({ work, showSample = true }: WorkDetailProps) => {
       <div className={clsx('work-detail__thumb', `work-detail__thumb--${work.tone}`)}>
         {work.imageUrl ? (
           // 누르면 뷰어에서 잘리지 않은 화면과 추가 화면을 넘겨 본다
-          <ImageViewer title={work.title} images={[work.imageUrl, ...(work.images ?? [])]}>
+          <ImageViewer
+            title={work.title}
+            images={work.viewerImagesOnly && work.images?.length ? work.images : [work.imageUrl, ...(work.images ?? [])]}
+          >
             {/* 첫 화면 아래에 있어서, 가까워질 때 불러온다 */}
             <img className="work-detail__image" src={work.imageUrl} alt="" loading="lazy" decoding="async" />
           </ImageViewer>

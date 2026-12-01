@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>백오피스 미리보기</title>
+<!--
+  포트폴리오용 정적 미리보기 (더미 데이터).
+  - 이 파일 하나로 동작한다. 글꼴(Pretendard)만 CDN에서 받고, 실패하면 시스템 글꼴로 보인다.
+  - 서비스명·로고는 가상의 이름(Media Back Office)이고, 채널·CP사·운영자 정보는 전부 가상 데이터다. 주소는 예시 전용 도메인(example.com)만 쓴다.
+  - 저장·삭제 같은 서버 동작은 화면 안에서만 흉내 낸다. 새로고침하면 처음 상태로 돌아간다.
+  - 볼 수 있는 화면: 콘텐츠 › 채널 › 채널 관리(목록·상세), 운영 › 편성 › 홈 편성 관리(주간 스케줄·리스트·상세), 운영 › 팝업 · 이벤트 › 팝업 관리(목록·상세·등록)
+  - 아이콘: Phosphor Icons (MIT License) + 직접 그린 선 아이콘
+-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root {
+    --primary: #2761ef; --primary-hover: #1551e3; --primary-border: #8db4ff; --primary-bg: #e6f0ff; --primary-mark: #f5f9ff;
+    --secondary: #ff153c; --secondary-hover: #cc1030; --secondary-border: #e3929f;
+    --border: #dddddd; --light-border: #eeeeee; --font: #222222;
+}
+* { padding: 0; margin: 0; box-sizing: border-box; font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Malgun Gothic', sans-serif; }
+html, body { font-size: calc(14px + 0.1vw); height: 100%; }
+body { overflow: hidden; color: var(--font); }
+ul, li { list-style: none; }
+button { outline: none; border: none; background: none; }
+::selection { background-color: #f9f9f9; color: var(--primary); }
+.ic { width: 1em; height: 1em; fill: currentColor; flex-shrink: 0; }
+#app { position: relative; height: 100vh; overflow-x: auto; overflow-y: hidden; }
+
+/* ================= GNB ================= */
+header { display: flex; align-items: center; position: sticky; top: 0; height: 3.75rem; min-width: 1280px; background: #fff; box-shadow: .125rem .125rem .25rem rgba(221,221,221,.25); z-index: 999; }
+.logo-wrap { display: flex; justify-content: center; align-items: center; width: 15rem; height: 3.75rem; flex-shrink: 0; }
+.logo { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.logo-mark { width: 1.75rem; height: 1.75rem; border-radius: .45rem; background: linear-gradient(135deg, #2761ef, #7b4dff); display: grid; place-items: center; color: #fff; font-size: .9rem; }
+.logo-wrap > span { margin-left: .5rem; margin-top: .2rem; font-size: .75rem; font-weight: 700; color: #aaa; }
+.top { display: flex; justify-content: space-between; align-items: center; flex: 1; min-width: 0; height: 100%; }
+.top nav { display: flex; align-items: center; height: 100%; padding-left: .5rem; }
+.menu-item { display: flex; justify-content: center; align-items: center; position: relative; height: 100%; margin: 0 .75rem; color: #aaa; font-size: .875rem; font-weight: 600; white-space: nowrap; transition: color .3s ease-out; cursor: pointer; }
+.menu-item::after { content: ''; position: absolute; bottom: 0; left: 0; height: .188rem; width: 0; background: #000; transition: width .1s ease-in; }
+.menu-item.active, .menu-item:hover { color: #000; }
+.menu-item.active::after { width: 100%; }
+.setting { display: flex; align-items: center; }
+.preview-chip { margin-right: 1rem; padding: .2rem .6rem; border-radius: 10rem; background: var(--primary-bg); color: var(--primary); font-size: .688rem; font-weight: 600; white-space: nowrap; }
+.nav-selector { margin-right: 1.875rem; }
+.user-info { position: relative; min-width: 235px; }
+.user-info::before { content: ''; position: absolute; top: .375rem; left: -.875rem; width: .063rem; height: 1.25rem; background: var(--border); }
+.user-button { display: flex; align-items: center; margin-bottom: .1rem; }
+.user-button li { display: flex; align-items: center; position: relative; margin: 0 .375rem; color: #939393; cursor: pointer; transition: color .3s ease-out; }
+.user-button li:hover { color: #262626; }
+.user-button li svg { margin-right: .25rem; font-size: .688rem; }
+.user-button li span { font-size: .688rem; font-weight: 300; text-transform: uppercase; }
+.user-button li::after { content: ''; position: absolute; top: .375rem; left: -.4rem; width: 1px; height: .625rem; background: var(--border); }
+.user-button li:first-child { margin-left: 0; }
+.user-button li:first-child::after { display: none; }
+.record { font-size: .625rem; }
+.record span { margin-right: .125rem; letter-spacing: -.035rem; color: #939393; }
+
+/* ================= 레이아웃 ================= */
+.main { display: flex; width: 100%; min-width: 1280px; height: calc(100vh - 3.75rem); }
+#subMenu { position: relative; z-index: 900; width: 15rem; flex-shrink: 0; padding: .938rem 1rem 1.625rem; border-right: 1px solid #eee; background: #fafafa; transition: width .1s ease-in; }
+#subMenu .em-tree-container { width: 100%; height: calc(100vh - 6.313rem); overflow-y: scroll; scrollbar-width: none; }
+#subMenu .em-tree-container::-webkit-scrollbar { display: none; }
+.side-menu { position: absolute; top: .625rem; left: 14.2rem; z-index: 999; width: 1.6rem; height: 1.6rem; background: #fff; box-shadow: 1px 1px 1px #ededed; border: 1px solid #eee; border-radius: 50%; transition: all .1s ease-in; cursor: pointer; }
+.side-menu::after { content: ''; position: absolute; top: .58rem; right: .42rem; width: .313rem; height: .313rem; border-top: 1px solid #aaa; border-right: 1px solid #aaa; transform: rotate(-135deg); }
+#subMenu.fold { width: 1rem; padding-left: 0; padding-right: 0; }
+#subMenu.fold .em-tree-container { display: none; }
+#subMenu.fold .side-menu { left: .2rem; }
+#subMenu.fold .side-menu::after { right: .625rem; transform: rotate(45deg); }
+#content { flex: 1; min-width: 0; height: 100%; }
+
+/* 사이드 메뉴 트리 */
+.em-tree { display: flex; flex-flow: column nowrap; width: 100%; }
+.em-tree-item, .em-tree-leaf { position: relative; display: flex; align-items: center; width: 100%; font-size: .875rem; color: var(--font); cursor: pointer; }
+.em-tree-item:hover, .em-tree-leaf:hover { color: var(--primary); text-decoration: underline; }
+.em-tree-item.active, .em-tree-leaf.active { color: var(--primary); font-weight: 600; }
+.em-tree-item { z-index: 2; min-height: 2.437rem; margin-top: .5rem; margin-bottom: .313rem; padding: .5rem .625rem; border-radius: .313rem; }
+.em-tree-item::after { content: ''; position: absolute; top: 1rem; right: 1rem; width: .313rem; height: .313rem; border-top: 1px solid #a0a0a0; border-right: 1px solid #a0a0a0; transform: rotate(-225deg); transition: transform .3s linear; }
+.em-tree-item.expanded::after { transform: rotate(-405deg); }
+.em-tree-item:hover, .em-tree-item.active { background: #e6f0ff; }
+.em-tree-item .menu-icon { padding: .313rem; border-radius: .313rem; background: #f2f2f2; font-size: 1.438rem; color: #aaa; box-sizing: content-box; width: .82em; height: .82em; }
+.em-tree-item:hover .menu-icon, .em-tree-item.active .menu-icon { color: var(--primary); background: #d4e5ff; }
+.em-tree-item .em-tree-data { display: block; width: calc(100% - 2.813rem); padding-left: .75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.em-tree-leaf { height: 1.563rem; z-index: 1; }
+.em-tree-leaf .em-tree-data { padding-left: 2.688rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.em-tree-leaf::before { content: ''; position: absolute; bottom: .625rem; left: 1.133rem; width: .625rem; height: 100%; border-left: 1px dotted #a6a6a6; border-bottom: 1px dotted #a6a6a6; }
+
+/* 메뉴 탭 */
+#container { height: 100%; width: 100%; }
+.menu-tabs { padding-top: 1.25rem; background: #fafafa; }
+.em-tabs { position: relative; display: flex; width: 100%; height: 1.75rem; padding: 0 1rem; border-bottom: 1px solid #ccc; }
+.em-tab-item { position: relative; bottom: -1px; z-index: 1; width: 9rem; min-width: 6.5rem; height: 100%; margin: 0 .188rem; border: 1px solid #ccc; border-radius: .313rem .313rem 0 0; background: #fafafa; font-size: .75rem; cursor: pointer; }
+.em-tab-item:hover { background: #fff; }
+.em-tab-item.active { background: #fff; border-bottom: none; }
+.em-tab-data { display: flex; justify-content: center; align-items: center; position: relative; width: 100%; height: 100%; font-weight: 300; color: #999; }
+.em-tab-item.active .em-tab-data { color: #000; font-weight: 600; }
+.em-tab-data span:first-child { width: 100%; padding: 0 1.5rem 0 1rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cancel-button { position: absolute; top: .133rem; right: .313rem; width: 1rem; height: 1rem; cursor: pointer; }
+.cancel-button::before, .cancel-button::after { content: ' '; position: absolute; top: .25rem; left: 50%; height: .5rem; width: .05rem; min-width: 1px; background: #999; }
+.cancel-button::before { transform: rotate(45deg); }
+.cancel-button::after { transform: rotate(-45deg); }
+.em-panel { position: relative; height: calc(100vh - 6.75rem); overflow: auto; background: #fff; }
+
+/* 홈 */
+.home-wrapper { display: flex; flex-flow: column; justify-content: center; align-items: center; position: relative; width: 100%; height: 100%; background: linear-gradient(135deg, #0f1b3d, #2761ef 60%, #7b4dff); }
+.home-wrapper .message-box { color: #fff; line-height: 1.3; text-align: center; }
+.home-wrapper .message-title { font-size: 1.65rem; font-weight: 600; }
+.home-wrapper .message { margin: 1.5rem 0; font-size: 1rem; }
+.home-wrapper .sub-message { font-size: 1.2rem; font-weight: 500; }
+.home-wrapper .home-logo { position: absolute; left: 50%; bottom: 10%; transform: translateX(-50%); width: 3rem; height: 3rem; border-radius: .8rem; background: rgba(255,255,255,.16); display: grid; place-items: center; color: #fff; font-size: 1.5rem; }
+
+/* 레이어 */
+.layer-wrapper { width: 100%; padding: 1.875rem 2.188rem; }
+.layer-header { display: flex; align-items: center; margin-bottom: 1.25rem; }
+.layer-header h3 { font-size: 1.313rem; font-weight: 600; }
+.divider-header-category { display: flex; align-items: center; margin-bottom: .5rem; color: var(--font); }
+.divider-header-category > svg { font-size: 1rem; }
+.divider-header-category > span { padding-left: .438rem; }
+.refresh-icon { display: inline-flex; margin-left: .45rem; padding: .125rem !important; font-size: 18px; color: #999; border: 1px solid var(--border); border-radius: 2px; background: #fff; cursor: pointer; }
+.refresh-icon svg { width: 14px; height: 14px; }
+.refresh-icon:hover { color: #000; }
+.search-form { margin-bottom: 2rem; }
+.search-form .divider-header { display: flex; justify-content: space-between; align-items: center; }
+.search-form .divider-header-category { margin-bottom: 0; }
+.search-form .button-group { width: auto; margin: 0; }
+.search-form .button-group button { height: 1.875rem; padding: 0 .5rem; }
+
+/* ================= 버튼 ================= */
+.em-button { display: inline-flex; justify-content: center; align-items: center; min-width: 4.125rem; height: 1.875rem; margin: 0 .188rem; padding: 0 .5rem; border: 1px solid; border-radius: .188rem; font-size: .688rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.em-button svg { margin-right: .25rem; font-size: .75rem; }
+.em-button.default { margin-left: .25rem; background: #fff; border-color: var(--border); color: #666; }
+.em-button.default svg { color: #999; }
+.em-button.default:hover { border-color: #999; color: #000; }
+.em-button.default:hover svg { color: #000; }
+.em-button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.em-button.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.em-button.primary.border { background: #fff; border-color: var(--primary-border); color: var(--primary); }
+.em-button.primary.border svg { color: var(--primary-border); }
+.em-button.primary.border:hover { background: var(--primary-mark); border-color: var(--primary-hover); }
+.em-button.primary.border:hover svg { color: var(--primary-hover); }
+.em-button.secondary.border { background: #fff; border-color: var(--border); color: #4a4a4a; }
+.em-button.secondary.border:hover { background: #fbfbfb; }
+.em-button.danger.border { background: #fff; border-color: var(--secondary-border); color: var(--secondary-hover); }
+.em-button.danger.border svg { color: var(--secondary-border); }
+.em-button.danger.border:hover { background: #fff8f9; border-color: var(--secondary-hover); }
+.em-button.danger.border:hover svg { color: var(--secondary-hover); }
+.button-group { display: flex; justify-content: center; align-items: center; width: 100%; margin: 1.875rem auto .938rem; }
+.button-group button { height: 2.25rem; padding: 0 1.313rem; }
+
+/* ================= 입력 ================= */
+input[type='text'], input[type='date'], input[type='time'] { width: 100%; height: 2.25rem; padding: .625rem; border: 1px solid var(--border); border-radius: .188rem; font-size: .813rem; font-weight: 300; color: var(--font); outline: 0; background: #fff; transition: all .3s linear; }
+input[type='date'], input[type='time'] { width: auto !important; margin-right: .313rem; }
+input[type='text']:hover, input[type='text']:focus, input[type='date']:hover, input[type='time']:hover { border-color: #999; }
+input:disabled { background: #fafafa; color: #aaa; }
+input::placeholder { color: #aaa; }
+select.em-select { width: 7rem; height: 2rem; padding: 0 1.625rem 0 .625rem; border: 1px solid var(--border); border-radius: .188rem; font-size: .75rem; color: #222; outline: none; cursor: pointer; appearance: none; -webkit-appearance: none; transition: all .3s ease-in;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='5'%3E%3Cpath d='M0 0h6L3 5z' fill='%23aaaaaa'/%3E%3C/svg%3E") right .688rem center no-repeat; }
+select.em-select:hover { border-color: #999; }
+select.em-select:disabled { background-color: #fafafa; color: #aaa; cursor: default; }
+select.em-select.long { width: 15rem; }
+.radio-button { display: flex; align-items: center; flex-flow: wrap; font-size: .813rem; }
+.radio-button li { display: flex; align-items: center; min-width: 3.125rem; padding: .313rem 0; }
+.radio-button label { position: relative; margin-right: 1rem; padding-left: 1.35rem; font-size: .75rem; cursor: pointer; }
+.radio-button label.disabled { color: #ccc; cursor: default; }
+.radio-button input[type='radio'] { position: absolute; top: 50%; left: 0; margin-top: -.5rem; }
+input[type='radio'] { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border: 1px solid var(--border); border-radius: 50%; outline: none; background: #fff; cursor: pointer; }
+input[type='radio']::before { content: ''; display: block; width: 4px; height: 4px; margin: 4px auto; border-radius: 50%; }
+input[type='radio']:checked { border-color: var(--primary); background: var(--primary); }
+input[type='radio']:checked::before { background: #fff; }
+input[type='radio']:hover { border-color: var(--primary-border); box-shadow: 0 0 0 2px var(--primary-bg); }
+input[type='radio']:disabled { border-color: var(--light-border); background: #f9f9f9; box-shadow: none; cursor: default; }
+input[type='radio']:checked:disabled { background: var(--primary-bg); }
+input[type='checkbox'] { -webkit-appearance: none; appearance: none; position: relative; width: 1rem; height: 1rem; outline: none; border: 1px solid var(--border); border-radius: .188rem; background: #fff; cursor: pointer; }
+input[type='checkbox']::before { content: '\2713'; position: absolute; top: 50%; left: 50%; font-size: .75rem; line-height: 1; transform: scale(0) translate(-50%, -50%); }
+input[type='checkbox']:checked { background: var(--primary); border-color: var(--primary); color: #fff; }
+input[type='checkbox']:checked::before { transform: scale(1) translate(-50%, -50%); }
+input[type='checkbox']:hover { border-color: var(--primary-border); box-shadow: 0 0 0 2px var(--primary-bg); }
+.em-check-list::after { content: ''; display: block; clear: both; }
+.em-check-item { float: left; position: relative; min-width: 3.125rem; margin: .438rem 1rem .438rem 0; padding-left: 1.563rem; font-size: .75rem; line-height: 1.25rem; cursor: pointer; }
+.em-check-item .em-checkbox-check { position: absolute; top: 50%; left: 0; display: flex; margin-top: -.5rem; }
+
+/* 스위치 */
+.switch-area { width: 3.6rem; }
+.switch { width: 100%; height: 1.4rem; }
+.switch input[type='checkbox'] { display: none; }
+.switch .label { position: relative; display: inline-block; width: 100%; height: 1.4rem; border-radius: 1.875rem; background: #ccc; border: 1px solid #c9c9c9; color: #fff; transition: all .3s; overflow: hidden; cursor: pointer; }
+.switch .label span { transition: all .3s; user-select: none; font-size: .6rem; padding: 0 !important; }
+.switch .label .marble { display: block; position: absolute; top: .14rem; left: .25rem; width: 1rem; height: 1rem; background: #fff; border-radius: 50%; box-shadow: 0 0 4px rgba(0,0,0,.2); }
+.switch .label .use { display: none; width: calc(100% - 1.25rem); line-height: 1.3rem; text-align: center; }
+.switch .label .unused { display: inline-block; width: calc(100% - 1.55rem); margin-left: 1.4rem; line-height: 1.3rem; text-align: center; }
+.switch .label:hover { box-shadow: 0 0 0 .15rem var(--primary-bg); }
+.switch input:checked + .label { background: var(--primary); border-color: var(--primary); }
+.switch input:checked + .label .use { display: inline-block; }
+.switch input:checked + .label .unused { display: none; }
+.switch input:checked + .label .marble { left: 2.25rem; }
+
+/* ================= 폼 ================= */
+.search-area, .detail-area { margin-top: .625rem; }
+.search-area { display: flex; flex-flow: wrap; }
+.form-item { display: flex; width: 100%; border-bottom: 1px solid var(--border); }
+.search-area > .form-item:first-of-type, .content-area > .form-item:first-of-type, .content-area > div > .form-item:first-of-type, .top-line { border-top: 1px solid var(--border); }
+.form-item.divide { width: 50%; }
+.form-item > p { display: flex; justify-content: center; align-items: center; flex-shrink: 0; width: 9rem; min-height: 2.875rem; padding: 1rem .5rem; font-size: .813rem; text-align: center; background: #f9f9f9; }
+.form-item > p .item-title { white-space: pre-line; }
+.form-item > div { display: flex; justify-content: flex-start; align-items: center; width: calc(100% - 9rem); padding: .625rem .875rem; }
+.form-item > div > p { font-size: .813rem; }
+.form-item .radio-button { min-height: 2rem; }
+.form-item.required > p .item-title::after { content: '*'; margin-left: .313rem; color: #d9534f; }
+.form-item.button-add > div { justify-content: space-between; }
+.search-area .form-item input[type='text'] { width: auto; height: 2rem; }
+.search-area select.em-select { width: 7.4rem; }
+.search-area select.em-select + input { width: calc(100% - 7.713rem); max-width: 12.5rem; margin: 0 .625rem 0 .313rem; }
+.search-area input::placeholder { font-size: .688rem; }
+.table-top-wrap { display: flex; justify-content: space-between; align-items: center; margin-top: .625rem; }
+.total-count { font-size: .813rem; }
+.button-wrap { display: flex; align-items: center; }
+
+/* ================= 테이블 ================= */
+.em-table { width: 100%; display: flex; flex-flow: column; margin-top: .625rem; color: var(--font); font-size: .813rem; }
+.em-table-head { width: 100%; background: #fafafa; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.em-table-tr { display: flex; min-height: 2.5rem; }
+.em-table-td { display: flex; justify-content: flex-start; align-items: center; flex: 1; min-width: 0; color: #666; overflow: hidden; }
+.em-table-td > span { padding: 0 .5rem; }
+.em-table-td span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.em-table-head .em-table-td { color: var(--font); font-weight: 600; }
+.em-table-head .em-table-data { white-space: pre-line; }
+.em-table-body .em-table-tr { min-height: 2.83rem; padding: .625rem 0 .5rem; border-bottom: 1px solid var(--border); }
+.em-table-body .em-table-tr:hover { background: var(--primary-mark); }
+.em-table-td.text-emphasize { color: var(--font); font-weight: 600; cursor: pointer; }
+.em-table-body .em-table-tr:hover .text-emphasize { color: var(--primary-hover); text-decoration: underline; }
+.em-table-td span.state { display: flex; align-items: center; margin: 0 .5rem; padding: .188rem .5rem; font-size: .688rem; font-weight: 500; border-radius: .188rem; }
+.em-table-td span.state, .em-table-td span.state span { overflow: visible; flex-shrink: 0; }
+.state svg { margin-right: .188rem; font-size: .688rem; }
+.state.exposure { color: #009743; background: #dfffed; }
+.state.unexposed { color: #ff153c; background: #ffeded; }
+.state.reservation { color: #8b5002; background: #ffeea0; }
+.no-result { display: flex; justify-content: center; align-items: center; min-height: 12rem; color: #999; font-size: .813rem; border-bottom: 1px solid var(--border); }
+#channelManagementList .em-table-td { flex: .8; }
+#channelManagementList .em-table-td:nth-child(3), #channelManagementList .em-table-td:last-child { flex: 1.5; }
+#channelManagementList .em-table-td:nth-child(7), #channelManagementList .em-table-td:nth-child(8) { flex: .9; }
+#channelManagementList .em-table-td:nth-child(5), #channelManagementList .em-table-td:nth-child(10), #channelManagementList .em-table-td:nth-child(11), #channelManagementList .em-table-td:nth-child(12) { flex: .6; }
+#channelManagementList .em-table-td:nth-child(14) { flex: 1; }
+.em-page-group { display: flex; justify-content: center; align-items: center; margin-top: 1.25rem; }
+.em-page-group li { position: relative; min-width: 1.563rem; height: 1.563rem; line-height: 1.563rem; margin: 0 .118rem; padding: 0 .313rem; text-align: center; font-size: .85rem; font-weight: 500; color: #666; cursor: pointer; }
+.em-page-group li.active { background: #e6f0ff; border-radius: .313rem; font-weight: 600; color: var(--primary); }
+.em-page-group li:hover { color: var(--primary); }
+.em-page-group li.disabled { display: none; }
+.em-page-prev, .em-page-next { text-indent: -9999em; }
+.em-page-prev::after, .em-page-next::after { content: ''; position: absolute; top: .625rem; width: .313rem; height: .313rem; border-top: 1px solid #aaa; border-right: 1px solid #aaa; }
+.em-page-prev::after { right: .375rem; transform: rotate(-135deg); }
+.em-page-next::after { left: .375rem; transform: rotate(45deg); }
+
+/* ================= 상세 ================= */
+.content-detail-title { position: relative; margin-bottom: .625rem; padding: 2rem 2.5rem 0; }
+.content-detail-title h2 { display: flex; align-items: center; font-size: 1rem; }
+.content-detail-title h2 svg { margin-right: .625rem; font-size: 1.1rem; color: #585858; }
+.page-detail .detail-area { width: 100%; padding: 0 2.5rem 2.5rem; }
+.page-detail .detail-area input[type='text'] { height: 2rem; }
+.anchor-tab-box { position: sticky; top: 0; z-index: 300; width: 100%; margin-top: -.6rem; padding-top: 1.2rem; background: #fff; }
+.anchor-tab { display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; background: var(--primary-mark); border: 1px solid var(--primary-border); border-radius: .2rem; box-shadow: 2px 2px 10px 10px #fff; }
+.anchor-tab-list { display: flex; padding: .818rem 0; }
+.anchor-tab-list li { margin: 0 .625rem; font-size: .813rem; font-weight: 300; color: #666; cursor: pointer; }
+.anchor-tab-list li.active { font-weight: 600; color: var(--primary); }
+.anchor-tab-list li:hover { color: var(--primary); }
+.content-area > div { display: flex; flex-flow: wrap; }
+.content-area .form-item { flex-flow: nowrap; }
+.content-area .form-item > p { width: 10rem; }
+.content-area .form-item > div { width: calc(100% - 10rem); }
+.content-area .form-item > div > p { display: flex; align-items: center; min-height: 2rem; }
+.content-area .main-title-wrap { justify-content: space-between; align-items: flex-end; width: 100%; padding: 4.5rem 0 .625rem; font-size: .9rem; }
+.anchor-tab-box + .content-area .main-title-wrap { padding-top: 2rem; }
+.content-area .button-group { width: auto; margin: 0; }
+.content-area .main-title-wrap .button-group button { height: 1.875rem; padding: 0 .5rem; }
+.content-area > div:not(.main-title-wrap) > .button-group, .content-area > .button-group { width: 100%; margin: 1.875rem auto .938rem; }
+.content-area .width-full > div { display: block; }
+.write-area { display: flex; flex-flow: wrap; width: 100%; }
+.channel-kind { margin-top: 2rem; }
+.channel-mapping, .channel-code { display: flex; align-items: center; }
+.channel { margin-left: .313rem; font-size: .813rem; }
+.cp button + p { margin-left: .313rem; }
+.time-machine { display: flex; align-items: center; }
+.time-machine span { font-size: .688rem; }
+.time-machine select.em-select { margin: 0 .5rem; }
+.reset-date { min-width: 1.875rem; padding: 0; font-size: .9rem; }
+.keyword-button-box { display: flex; flex-flow: wrap; align-items: center; gap: .375rem .5rem; }
+.keyword-button-item { display: flex; align-items: center; max-width: 100%; padding: .313rem .5rem; border: 1px solid var(--border); border-radius: .25rem; background: #fff; }
+.keyword-button-item p { font-size: .75rem; font-weight: 500; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.keyword-button-item .del { margin-left: .375rem; color: #999; font-size: .75rem; cursor: pointer; }
+.keyword-button-item .del:hover { color: var(--secondary); }
+.input-wrap { display: flex; align-items: center; width: 100%; max-width: 16rem; margin-top: .5rem; }
+.blind { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 10rem; color: #999; font-size: .813rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+/* URL */
+.poc-kind .em-check-list { display: flex; flex-flow: column; border-left: 1px solid var(--border); }
+.poc-kind .em-check-item { float: none; margin: 0; padding: .438rem 1rem .438rem 2.188rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.poc-kind .em-check-item:first-child { border-top: 1px solid var(--border); }
+.poc-kind .em-check-item .em-checkbox-check { left: .625rem; }
+.poc-list { width: 100%; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+.poc-list li { padding-left: .625rem; border-bottom: 1px solid var(--border); }
+.poc-list li:first-child { border-top: 1px solid var(--border); }
+.section-area { display: block !important; width: 100%; overflow: hidden; }
+.section-title { position: relative; display: flex; align-items: center; width: 100%; height: 50px; padding: 1rem; background: #eee; border-bottom: 1px solid var(--border); cursor: pointer; }
+.section-title span { font-size: .875rem; font-weight: 600; }
+.section-title button { position: absolute; top: calc(50% - .9875rem); right: 2.313rem; }
+.section-title::after { content: ''; position: absolute; top: calc(50% - .133rem); right: 1rem; width: .313rem; height: .313rem; border-top: 1px solid #aaa; border-right: 1px solid #aaa; transform: rotate(-45deg); }
+.section-area.fold { max-height: 50px; }
+.section-area.fold .section-title::after { top: calc(50% - .313rem); transform: rotate(135deg); }
+.url { width: 100%; }
+.url .em-table:first-child { margin-bottom: 0; }
+.url .em-table:last-child { margin-top: 0; }
+.url .em-table:last-child .em-table-tr:last-child { border-bottom: none; }
+.content-area .em-table .em-table-tr { padding: 0; }
+.content-area .em-table .em-table-td { justify-content: center; border-right: 1px solid var(--border); text-align: center; }
+.content-area .em-table .em-table-td:last-child { border-right: none; }
+.url .em-table-td:first-child { flex: 1.2; }
+.url .em-table-td:nth-child(2) { flex: 2.5; }
+.url .em-table-td:last-child { flex: .6; overflow: visible; }
+.url .em-table-td:last-child .em-table-data { overflow: visible; }
+.url .em-table-body .em-table-td:nth-child(2) .em-table-data { display: flex; align-items: center; width: 100%; padding: .4rem .5rem; }
+.url .em-table-body .em-table-td:nth-child(2) input[type='text'] { width: 89%; margin-right: 1%; }
+.url .em-table-body .em-table-td:nth-child(2) button { width: 10%; max-width: 3.5rem; min-width: 0; height: 2rem; margin: 0; }
+.stillshot-box { width: 100%; padding: .275rem 0; text-align: left; }
+.stillshot-box input[type='text'] { width: 100% !important; margin: .275rem 0 0 !important; }
+
+/* 이미지 */
+.image-row { display: flex; align-items: center; gap: 1rem; }
+.image-box { display: grid; place-items: center; width: 10rem; height: 5.625rem; border: 1px dashed var(--border); border-radius: .188rem; background: #f4f4f4; color: #aaa; font-size: .75rem; font-weight: 600; }
+.image-box.white { background: #3a3f52; color: #fff; }
+.image-row .size-label { font-size: .75rem; color: #666; }
+
+/* ================= 팝업 관리 ================= */
+select.em-select.mid { width: 9rem; }
+#popupList .em-table-td { flex: .3; }
+#popupList .em-table-td:first-child { flex: .2; }
+#popupList .em-table-td:nth-child(3) { flex: 1.2; }
+#popupList .em-table-td:nth-child(4), #popupList .em-table-td:last-child { flex: .7; }
+#popupList .em-table-td:nth-child(6), #popupList .em-table-td:nth-child(7) { flex: .5; }
+#popupList .em-table-data { white-space: pre-line; }
+.page-detail-title { position: relative; margin-bottom: .625rem; padding: 2rem 2.5rem 1.25rem; }
+.page-detail-title h2 { display: flex; align-items: center; font-size: 1rem; }
+.page-detail-title h2 svg { margin-right: .625rem; font-size: 1.1rem; color: #585858; }
+.page-detail-title .close { position: absolute; top: 1.9rem; right: 2.5rem; font-size: 1.1rem; color: #585858; cursor: pointer; }
+.detail-title { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 1.875rem; margin-top: .625rem; padding: 0 2.5rem; }
+.detail-title h4 { font-size: .875rem; }
+.page-detail > .button-group { margin-bottom: 0; padding: 0 2.5rem 2.5rem; }
+.form-group-shape > .form-item:first-of-type { border-top: 1px solid var(--border); }
+.form-group-shape > .form-item > p { width: 16rem; }
+.form-group-shape > .form-item > div { display: block; width: calc(100% - 16rem); }
+.form-group { display: flex; width: 100%; }
+.form-group-title { display: flex; justify-content: center; align-items: center; flex-shrink: 0; width: 8rem; padding: 0 .625rem; background: #f9f9f9; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); font-size: .813rem; word-break: keep-all; text-align: center; }
+.form-group-children { width: calc(100% - 8rem); }
+.form-group-children .form-item > p { width: 8rem; }
+.form-group-children .form-item > div { display: block; width: calc(100% - 8rem); }
+.span-title { display: inline-flex; align-items: center; min-width: 7rem; height: 2rem; padding: .625rem; background: #fafafa; border: 1px solid var(--border); border-radius: .313rem; font-size: .813rem; color: #aaa; }
+.help { display: block; margin-bottom: .25rem; color: #fc5244; font-size: .688rem; }
+#popupDetail .date { display: flex; align-items: center; }
+#popupDetail .date label { margin: 0 .5rem 0 .188rem; }
+#popupDetail .image-day > div, #popupDetail .web-link-url > div { display: flex; align-items: center; }
+#popupDetail .image-day input, #popupDetail .view-date input { width: 4.5rem; margin: 0 .313rem; }
+#popupDetail .image-day p, #popupDetail .view-date p { font-size: .813rem; }
+#popupDetail .web-link-url > div { justify-content: space-between; }
+#popupDetail .web-link-url input { width: calc(100% - 7.5rem); }
+.file-box label { display: inline-flex; align-items: center; height: 1.875rem; padding: 0 .5rem; border: 1px solid var(--border); border-radius: .188rem; font-size: .688rem; font-weight: 600; color: #666; cursor: pointer; }
+.file-box label:hover { border-color: #999; color: #000; }
+.file-box label svg { margin-right: .25rem; font-size: .75rem; color: #999; }
+.text-link { margin-top: .5rem; font-size: .75rem; color: var(--primary); text-decoration: underline; word-break: break-all; }
+.image-size { margin: .375rem 0; font-size: .688rem; color: #666; }
+.popup-thumb { display: grid; place-items: center; flex-shrink: 0; border-radius: .375rem; background: linear-gradient(160deg, #2761ef, #7b4dff); color: #fff; font-size: .625rem; font-weight: 600; text-align: center; line-height: 1.4; }
+.popup-image .add-image { float: right; margin-bottom: .625rem; }
+.popup-image .em-table { clear: both; }
+.popup-image .em-table .em-table-tr { padding: 0; }
+.popup-image .em-table-td { justify-content: center; border-right: 1px solid var(--border); }
+.popup-image .em-table-td:last-child { border-right: none; }
+.popup-image .em-table-td:first-child, .popup-image .em-table-td:last-child { flex: .3; }
+.popup-image .em-table-td:nth-child(2) { flex: 1.3; }
+.popup-image .em-table-body .em-table-td:nth-child(2) { justify-content: flex-start; padding: .625rem 0; }
+.popup-image .em-table-body .em-table-td:nth-child(2) .em-table-data { display: flex; align-items: center; gap: .75rem; }
+.popup-image .no-result { min-height: 6rem; }
+.button-wrap-table { width: 100%; margin: .313rem 0; font-size: .813rem; }
+.button-header { border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; background: #f9f9f9; }
+.button-line { display: flex; align-items: stretch; }
+.button-body .button-line { border-bottom: 1px solid #ddd; }
+.button-label { display: flex; align-items: center; flex: .7; min-width: 0; min-height: 2.83rem; border-right: 1px solid #ddd; }
+.button-label:nth-child(2) { flex: 1.2; }
+.button-label:last-child { border-right: none; }
+.button-header .button-label { justify-content: center; min-height: 2.5rem; }
+.button-text { font-weight: 600; color: #222; }
+.button-data { display: flex; align-items: center; width: 100%; padding: 0 .875rem; }
+.button-line.link-url .button-label:first-child .button-data { justify-content: center; }
+.button-line.link-url .button-label:last-child { flex: 1.9; }
+.button-line.link-url input { width: 70%; margin-right: .815rem; }
+
+/* ================= 홈 편성 관리 ================= */
+.layer-description { margin-left: .625rem; font-size: .813rem; color: var(--secondary); }
+select.em-select.short { width: 4rem; }
+.poc-data-select { display: flex; gap: .5rem; }
+.square-toggle-wrapper { display: flex; align-items: center; height: 2rem; }
+.square-toggle-wrapper p { display: flex; justify-content: center; align-items: center; height: 100%; padding: 0 1rem; font-size: .75rem; border: 1px solid var(--border); color: #666; cursor: pointer; }
+.square-toggle-wrapper p:hover { border-color: #999; color: #000; }
+.square-toggle-wrapper p.active-toggle { background: var(--primary); border-color: var(--primary); color: #fff; }
+.schedule-menu { display: flex; }
+.lined-tabs { display: flex; flex: 1; height: 2.75rem; margin: .325rem 0 1rem; border-bottom: 1px solid #ccc; }
+.lined-tab { display: flex; align-items: center; position: relative; bottom: -1px; padding: 0 1.25rem; font-size: .85rem; font-weight: 300; color: var(--font); cursor: pointer; }
+.lined-tab:hover { color: var(--primary); }
+.lined-tab.active { bottom: -2px; border-bottom: 2px solid var(--primary); color: var(--primary); font-weight: 600; }
+.schedule-button { display: flex; align-items: center; height: 2.75rem; margin: .325rem 0 1rem; border-bottom: 1px solid #ccc; }
+#homeScheduleList > .detail-area { margin-top: 0; padding: 1.5rem; border: 1px solid var(--border); border-radius: .813rem; }
+#homeScheduleList .setting { display: flex; justify-content: center; align-items: center; position: relative; }
+#homeScheduleList .setting .date { display: flex; align-items: center; font-size: .813rem; }
+#homeScheduleList .setting .date input { height: 2rem; margin: 0 .5rem; }
+#homeScheduleList .setting .date > button { position: relative; min-width: 1.875rem; height: 1.875rem; border: 1px solid var(--border); border-radius: .188rem; background: #fff; cursor: pointer; }
+#homeScheduleList .setting .date > button::after { content: ''; position: absolute; top: calc(50% - .156rem); width: .313rem; height: .313rem; border-top: 1px solid #aaa; border-right: 1px solid #aaa; }
+#homeScheduleList .setting .date > button.prev::after { right: .618rem; transform: rotate(-135deg); }
+#homeScheduleList .setting .date > button.next::after { left: .618rem; transform: rotate(45deg); }
+#homeScheduleList .setting .date > button:hover { border-color: #999; }
+#homeScheduleList .setting .button-wrap { position: absolute; right: 0; }
+.schedule-header { display: flex; justify-content: center; align-items: center; width: 100%; height: 2.5rem; margin-top: 1rem; border: 1px solid var(--border); background: #f9f9f9; }
+.schedule-header .schedule-time { width: 3.513rem; flex-shrink: 0; }
+.schedule-header .header { display: flex; justify-content: center; align-items: center; flex: 1; height: 100%; border-left: 1px solid var(--border); font-size: .813rem; }
+.schedule-header .header.today { color: var(--primary); font-weight: 600; }
+.schedule-body { display: flex; width: 100%; height: 66rem; border: 1px solid var(--border); border-top: none; }
+.schedule-body .schedule-time { display: flex; flex-flow: column; flex-shrink: 0; width: 3.513rem; height: 100%; border-right: 1px solid var(--border); }
+.schedule-body .schedule-time .time { flex: 1; padding-right: .5rem; font-size: .813rem; text-align: right; border-bottom: 1px solid var(--border); }
+.schedule-body .schedule-time .time:last-child { flex: 0; border-bottom: none; }
+.schedule-contents { display: flex; position: relative; width: 100%; height: 100%; padding: .063rem; }
+.schedule-contents .schedule-time { position: absolute; top: 0; left: 0; z-index: 0; width: 100%; border-right: none; }
+.schedule-contents .schedule-time .time { color: transparent; border-bottom: 1px dotted var(--border); user-select: none; }
+.schedule-day { display: flex; flex-flow: column nowrap; position: relative; z-index: 1; flex: 1; min-width: 0; height: 100%; }
+.schedule-program { display: flex; flex-flow: column nowrap; justify-content: center; align-items: center; flex-shrink: 0; min-height: 0; margin: 0 3px; overflow: hidden; background: rgba(245,249,255,.75); border: .1rem dotted #2761ef; border-radius: .313rem; cursor: pointer; }
+.schedule-program:hover { background: rgba(230,240,255,.9); }
+.schedule-program.deploy { background: rgba(255,253,245,.75); border: .1rem dotted #ffb100; font-weight: 500; }
+.schedule-program.selected { background: rgba(255,245,224,.75); border: 1px solid #ffb100; font-weight: 500; }
+.schedule-program.empty { background: transparent; border: none; cursor: default; }
+.schedule-title { text-align: center; white-space: pre-line; overflow: hidden; font-size: .813rem; }
+.schedule-program button { margin-top: .125rem; flex-shrink: 0; }
+.schedule-legend { display: flex; gap: 1rem; margin-top: .75rem; font-size: .75rem; color: #666; }
+.schedule-legend span { display: flex; align-items: center; gap: .375rem; }
+.schedule-legend i { width: .875rem; height: .875rem; border-radius: .188rem; }
+#scheduleRowList .em-table-td { flex: .5; }
+#scheduleRowList .em-table-td:first-child { flex: .15; }
+#scheduleRowList .em-table-td:nth-child(3), #scheduleRowList .em-table-td:last-child { flex: 1; }
+#homeScheduleDetail .detail-area { margin-bottom: 2rem; padding-bottom: 0; }
+.button-area { display: flex; justify-content: space-between; align-items: flex-end; }
+.button-area .sub-title { margin: 0; font-size: .875rem; font-weight: 500; }
+.exposure-period { margin: 0 .5rem; font-size: .75rem; }
+.sticky-area .button-area { position: sticky; top: 0; z-index: 20; padding: .625rem 0; background: #fff; }
+.band-group-setting, .band-setting { display: flex; }
+.band-group-setting button:first-child { margin-left: 0; }
+.band-setting button:last-child { margin-right: 0; }
+.em-button.danger { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+.em-button.danger:hover { background: var(--secondary-hover); border-color: var(--secondary-hover); }
+.em-button.danger.border { background: #fff; border-color: var(--secondary-border); color: var(--secondary-hover); }
+#bandGroupTable .em-table { margin-top: 0; }
+#bandGroupTable .em-table-head .em-table-data { text-align: center; }
+#bandGroupTable .em-table-td { flex: .4; justify-content: center; overflow: visible; }
+#bandGroupTable .em-table-td:nth-child(1) { flex: .15; }
+#bandGroupTable .em-table-td:nth-child(2), #bandGroupTable .em-table-td:nth-child(3) { flex: .35; }
+#bandGroupTable .em-table-td:nth-child(4) { flex: .5; }
+#bandGroupTable .em-table-td:nth-child(5) { flex: 1.3; }
+#bandGroupTable .em-table-td:nth-child(6) { flex: 1.8; }
+#bandGroupTable.real .em-table-td:nth-child(1), #bandGroupTable.real .em-table-td:nth-child(2) { flex: .35; }
+#bandGroupTable.real .em-table-td:nth-child(3) { flex: .5; }
+#bandGroupTable.real .em-table-td:nth-child(4) { flex: 1.3; }
+#bandGroupTable.real .em-table-td:nth-child(5) { flex: 1.8; }
+#bandGroupTable.real .em-table-td:nth-child(6) { flex: .4; }
+.band-flex-column { display: flex; flex-direction: column; gap: .55rem; width: 100%; padding: 0 .5rem; }
+.band-flex-column p { font-size: .813rem; color: var(--font); }
+.band-flex { display: flex; gap: .125rem; }
+.band-flex select.em-select { width: 50%; }
+.broadcast-list { display: flex; flex-wrap: wrap; align-items: center; gap: .313rem; width: 100%; padding: 0 .5rem; }
+.badge { padding: .188rem .5rem; color: var(--primary); font-size: .688rem; font-weight: 500; border-radius: .188rem; background: var(--primary-bg); }
+
+/* ================= 알림 ================= */
+.em-confirm { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.1); }
+.em-confirm.show { display: block; }
+.em-confirm-wrapper { position: fixed; left: 50%; top: 50%; width: 26.25rem; border-radius: .75rem; background: #fff; transform: translate(-50%, -50%); overflow: hidden; box-shadow: 0 .25rem 1.5rem rgba(0,0,0,.12); }
+.em-confirm-header { margin-bottom: 1.875rem; padding: 1rem 1.75rem; background: var(--primary-mark); font-size: .875rem; }
+.em-confirm-body { margin-bottom: 1.875rem; text-align: center; }
+.em-confirm-body p { line-height: 1.4; padding: 0 1rem; font-size: .875rem; white-space: pre-line; word-break: keep-all; }
+.em-confirm-footer { display: flex; justify-content: center; align-items: center; margin-bottom: 1.875rem; }
+.em-confirm-footer .em-button { height: 2.25rem; padding: 0 1.133rem; }
+.em-confirm-footer .em-button.ok { background: #f4f4f4; border-color: #f4f4f4; color: var(--font); }
+</style>
+</head>
+<body>
+<div id="app">
+    <header>
+        <div class="logo-wrap">
+            <div class="logo"><span class="logo-mark" id="logoMark"></span>Media Back Office</div>
+            <span>DEMO</span>
+        </div>
+        <div class="top">
+            <nav id="topMenu"></nav>
+            <div class="setting">
+                <span class="preview-chip">PREVIEW · 더미 데이터</span>
+                <select class="em-select nav-selector" aria-label="리전"><option>KR(한국)</option></select>
+                <div class="user-info">
+                    <ul class="user-button" id="userButton"></ul>
+                    <div class="record"><span>이전로그인</span><span>[2026-11-30 09:12:45]</span><span>[192.0.2.10]</span></div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <div class="main">
+        <aside id="subMenu"></aside>
+        <div id="content"></div>
+    </div>
+</div>
+
+<div class="em-confirm alert" id="confirm">
+    <div class="em-confirm-wrapper">
+        <div class="em-confirm-header">알림</div>
+        <div class="em-confirm-body"><p id="confirmMessage"></p></div>
+        <div class="em-confirm-footer">
+            <button class="em-button primary" data-act="modal-ok">확인</button>
+            <button class="em-button ok" data-act="modal-cancel">취소</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ================= 아이콘 ================= */
+const line = inner => `<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">${inner}</g>`
+const ICONS = {
+    // Phosphor Icons (MIT)
+    search: "<path d=\"M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z\"></path>",
+    list: "<path d=\"M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z\"></path>",
+    refresh: "<path d=\"M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z\"></path>",
+    trash: "<path d=\"M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z\"></path>",
+    edit: "<path d=\"M228.24,59.76l-32-32a6,6,0,0,0-8.48,0l-96,96A6,6,0,0,0,90,128v32a6,6,0,0,0,6,6h32a6,6,0,0,0,4.24-1.76l96-96A6,6,0,0,0,228.24,59.76ZM125.51,154H102V130.49l66-66L191.51,88ZM200,79.51,176.49,56,192,40.49,215.51,64ZM222,128v80a14,14,0,0,1-14,14H48a14,14,0,0,1-14-14V48A14,14,0,0,1,48,34h80a6,6,0,0,1,0,12H48a2,2,0,0,0-2,2V208a2,2,0,0,0,2,2H208a2,2,0,0,0,2-2V128a6,6,0,0,1,12,0Z\"></path>",
+    user: "<path d=\"M192,96a64,64,0,1,1-64-64A64,64,0,0,1,192,96Z\" opacity=\"0.2\"></path><path d=\"M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z\"></path>",
+    broadcast: "<path d=\"M128,88a40,40,0,1,0,40,40A40,40,0,0,0,128,88Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,152Zm73.71,7.14a80,80,0,0,1-14.08,22.2,8,8,0,0,1-11.92-10.67,63.95,63.95,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67,80.08,80.08,0,0,1,14.08,84.47ZM69,103.09a64,64,0,0,0,11.26,67.58,8,8,0,0,1-11.92,10.67,79.93,79.93,0,0,1,0-106.67A8,8,0,1,1,80.29,85.34,63.77,63.77,0,0,0,69,103.09ZM248,128a119.58,119.58,0,0,1-34.29,84,8,8,0,1,1-11.42-11.2,103.9,103.9,0,0,0,0-145.56A8,8,0,1,1,213.71,44,119.58,119.58,0,0,1,248,128ZM53.71,200.78A8,8,0,1,1,42.29,212a119.87,119.87,0,0,1,0-168,8,8,0,1,1,11.42,11.2,103.9,103.9,0,0,0,0,145.56Z\"></path>",
+    video: "<path d=\"M164.44,105.34l-48-32A8,8,0,0,0,104,80v64a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32ZM120,129.05V95l25.58,17ZM216,40H40A16,16,0,0,0,24,56V168a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,128H40V56H216V168Zm16,40a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16H224A8,8,0,0,1,232,208Z\"></path>",
+    film: "<path d=\"M32,176H224v24a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8ZM216,48H40a8,8,0,0,0-8,8V80H224V56A8,8,0,0,0,216,48Z\" opacity=\"0.2\"></path><path d=\"M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM40,88h80v80H40Zm96-16V56h32V72Zm-16,0H88V56h32Zm0,112v16H88V184Zm16,0h32v16H136Zm0-16V88h80v80Zm80-96H184V56h32ZM72,56V72H40V56ZM40,184H72v16H40Zm176,16H184V184h32v16Z\"></path>",
+    reel: "<path d=\"M128,32a96,96,0,1,0,96,96A96,96,0,0,0,128,32ZM80,144a16,16,0,1,1,16-16A16,16,0,0,1,80,144Zm48,48a16,16,0,1,1,16-16A16,16,0,0,1,128,192Zm0-96a16,16,0,1,1,16-16A16,16,0,0,1,128,96Zm48,48a16,16,0,1,1,16-16A16,16,0,0,1,176,144Z\" opacity=\"0.2\"></path><path d=\"M232,216H183.36A103.95,103.95,0,1,0,128,232H232a8,8,0,0,0,0-16ZM40,128a88,88,0,1,1,88,88A88.1,88.1,0,0,1,40,128Zm88-24a24,24,0,1,0-24-24A24,24,0,0,0,128,104Zm0-32a8,8,0,1,1-8,8A8,8,0,0,1,128,72Zm24,104a24,24,0,1,0-24,24A24,24,0,0,0,152,176Zm-32,0a8,8,0,1,1,8,8A8,8,0,0,1,120,176Zm56-24a24,24,0,1,0-24-24A24,24,0,0,0,176,152Zm0-32a8,8,0,1,1-8,8A8,8,0,0,1,176,120ZM80,104a24,24,0,1,0,24,24A24,24,0,0,0,80,104Zm0,32a8,8,0,1,1,8-8A8,8,0,0,1,80,136Z\"></path>",
+    play: "<path d=\"M228.23,134.69,84.15,222.81A8,8,0,0,1,72,216.12V39.88a8,8,0,0,1,12.15-6.69l144.08,88.12A7.82,7.82,0,0,1,228.23,134.69Z\" opacity=\"0.2\"></path><path d=\"M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z\"></path>",
+    // 아래는 직접 그린 선 아이콘
+    home: line('<path d="M40 116 128 44l88 72v92h-60v-56h-56v56H40z"/>'),
+    logout: line('<path d="M104 40H48v176h56M112 128h112M184 88l40 40-40 40"/>'),
+    download: line('<path d="M128 32v120M80 108l48 44 48-44M40 172v36h176v-36"/>'),
+    checkCircle: line('<circle cx="128" cy="128" r="96"/><path d="m88 132 28 28 56-60"/>'),
+    xCircle: line('<circle cx="128" cy="128" r="96"/><path d="m96 96 64 64M160 96l-64 64"/>'),
+    clock: line('<circle cx="128" cy="128" r="96"/><path d="M128 76v52h44"/>'),
+    assign: line('<rect x="48" y="40" width="160" height="184" rx="12"/><path d="m92 136 26 26 46-52"/>'),
+}
+const icon = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 256 256">${ICONS[name]}</svg>`
+
+/* ================= 더미 데이터 ================= */
+const pad = n => String(n).padStart(2, '0')
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+const fmt = d => `${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+
+const SORTS = { LIVE: '라이브', VOD: 'VOD', SPOT: '스팟', BINGE: '정주행' }
+const KINDS = { GROUND: '지상파', GENERAL: '종편', CABLE: '케이블', ONLINE: '온라인', OTT: 'OTT' }
+const POC_GROUPS = [['PC', 'PC'], ['MO', '모바일'], ['TV', 'TV']]
+const POCS = [
+    { v: '11', g: 'PC', n: 'PC 웹' }, { v: '12', g: 'PC', n: 'PC 앱' },
+    { v: '21', g: 'MO', n: 'AOS 앱' }, { v: '22', g: 'MO', n: 'iOS 앱' }, { v: '23', g: 'MO', n: '모바일 웹' },
+    { v: '31', g: 'TV', n: '스마트 TV' }, { v: '32', g: 'TV', n: '셋톱박스' }, { v: '33', g: 'TV', n: 'TV 스틱' },
+]
+const RESOLS = [['UHD', 'UHD', 'stream70'], ['FHD', 'FHD', 'stream50'], ['HD', 'HD', 'stream40'], ['SD', 'SD', 'stream30'], ['LD', 'LD', 'stream25']]
+const CPS = [['온에어미디어', 1001], ['스튜디오 하늘', 1002], ['브로드웍스', 1003], ['채널팩토리', 1004]]
+const NAMES = {
+    LIVE: ['드라마 큐브', '예능 스테이션', '시네마 박스', '키즈 놀이터', '뉴스 라인 24', '스포츠 아레나 1', '스포츠 아레나 2', '다큐 플러스', '뮤직 웨이브', '라이프 온',
+        '애니 스테이션', '푸드 채널 맛', '트래블 로그', '게임 존', '이코노미 TV', '그린 골프', '코미디 하우스', '무비 클래식', '레트로 드라마', '사이언스 랩', '북 토크', '펫 프렌즈', '홈 쇼핑 온', '헬스 케어 TV'],
+    VOD: ['드라마 큐브 VOD', '예능 스테이션 VOD', '시네마 박스 VOD', '키즈 놀이터 VOD', '다큐 플러스 VOD', '뮤직 웨이브 VOD', '애니 스테이션 VOD', '푸드 채널 맛 VOD', '코미디 하우스 VOD', '사이언스 랩 VOD'],
+    SPOT: ['신년 특집 콘서트', 'e스포츠 결승 생중계', '영화제 레드카펫', '연말 시상식', '시민 마라톤 중계', '팬미팅 라이브'],
+    BINGE: ['정주행 · 레트로 드라마', '정주행 · 시트콤 모음', '정주행 · 추리 예능', '정주행 · 요리 대결', '정주행 · 애니 클래식', '정주행 · 여행 다큐'],
+}
+const GENRES = ['드라마', '예능', '영화', '키즈', '뉴스', '스포츠', '다큐', '음악', '라이프']
+const reserveDay = ymd(new Date(Date.now() + 14 * 86400000))
+
+let seq = 0
+let channels = Object.entries(NAMES).flatMap(([sort, names]) => names.map((chNm, i) => {
+    const n = seq++
+    const live = sort === 'LIVE'
+    const [mcpNm, mcpCd] = CPS[n % 4]
+    const [scpNm, scpCd] = CPS[(n + 1) % 4]
+    const reserved = sort !== 'VOD' && n % 7 === 3
+    return {
+        chCd: `C${String(1001 + n * 7).padStart(5, '0')}`, sort, chNm, showChNm: chNm,
+        kind: live ? ['CABLE', 'GENERAL', 'CABLE', 'OTT', 'GROUND'][i % 5] : sort === 'BINGE' ? 'CABLE' : 'ONLINE',
+        mcpNm, mcpCd, scpNm, scpCd: scpCd + 100,
+        erpCd: sort === 'BINGE' ? '' : `E${2001 + n * 3}`, erpNm: sort === 'BINGE' ? '' : chNm.replace(' VOD', ''),
+        epgNm: live ? chNm : '', epgId: live ? `EPG${3001 + n}` : '', sync: live && n % 5 ? 'EPG' : '',
+        pipNm: sort === 'BINGE' ? chNm.replace('정주행 · ', '') : '', pipId: sort === 'BINGE' ? `PIP${4001 + n}` : '',
+        pipType: '시리즈', pipPgm: `${chNm.replace('정주행 · ', '')} 시즌 1`, pipStart: '2026-10-01',
+        freeYn: n % 5 === 0 ? 'Y' : 'N', talkYn: (live || sort === 'SPOT') && n % 3 ? 'Y' : 'N', vodYn: n % 2 ? 'Y' : 'N',
+        showYn: sort !== 'VOD' && n % 6 === 4 ? 'N' : 'Y',
+        showStartD: reserved ? reserveDay : '', showStartT: reserved ? '09:00' : '', showEndD: '', showEndT: '',
+        pocs: POCS.filter((p, k) => n % 4 === 0 || (k + n) % 3 !== 0).map(p => p.v),
+        useYn: n % 9 === 8 ? 'N' : 'Y', ordNo: String((n + 1) * 10), timeshift: live ? 120 : sort === 'SPOT' ? 60 : 0,
+        genres: [GENRES[n % GENRES.length]], kwds: [chNm.split(' ')[0], SORTS[sort]],
+        insDt: `2024-${pad(1 + (n % 12))}-${pad(1 + ((n * 3) % 27))} ${pad(9 + (n % 9))}:${pad((n * 17) % 60)}:${pad((n * 29) % 60)}`, insId: ['admin01', 'operator02', 'manager03'][n % 3],
+        updDt: `2026-11-${pad(28 - (n % 25))} ${pad(10 + (n % 8))}:${pad((n * 13) % 60)}:${pad((n * 7) % 60)}`, updId: ['operator02', 'manager03', 'admin01'][n % 3],
+    }
+}))
+
+const showStatus = ch => {
+    if (ch.showYn !== 'Y') return '비노출'
+    return ch.showStartD && new Date(`${ch.showStartD}T${ch.showStartT || '00:00'}`) > new Date() ? '노출예약' : '노출'
+}
+const findChannel = cd => channels.find(ch => ch.chCd === cd)
+
+/* ================= 상태 ================= */
+const MAX_TAB = 10
+const PAGE_SIZE = 20
+const EMPTY_COND = { type: 'chNm', keywords: '', kind: '', sort: '', vodYn: '', showYn: '' }
+const LIST_TAB = { key: 'list', name: '채널 관리' }
+const TABS = { list: LIST_TAB, popup: { key: 'popup', name: '팝업 관리' }, home: { key: 'home', name: '홈 편성 관리' } }
+const HOME_COND = { type: 'code', search: '', deployYn: '', startD: '', endD: '', viewStatus: '' }
+const addDays = (ms, n) => { const d = new Date(ms); d.setDate(d.getDate() + n); return d.getTime() }
+// 그 날짜가 속한 주의 월요일 0시. 주는 월~일이라 일요일은 앞 주에 속한다.
+const mondayOf = ms => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return addDays(d.getTime(), -((d.getDay() + 6) % 7)) }
+const POPUP_COND = { type: 'popupName', search: '', memberType: '', poc: '', viewStatus: '' }
+const state = {
+    tabs: [{ ...LIST_TAB }], active: 'list',
+    cond: { ...EMPTY_COND }, applied: { ...EMPTY_COND }, page: 1,
+    detail: {}, expanded: new Set(['channel', 'schedule', 'popup']), fold: false, scroll: {},
+    top: 'content',
+    // 팝업 관리는 탭 하나 안에서 목록 ↔ 상세를 오간다. view 가 있으면 상세(등록)를 그린다.
+    popup: { cond: { ...POPUP_COND }, applied: { ...POPUP_COND }, page: 1, view: null },
+    // 홈 편성: mode 는 주간 스케줄(schedule)/리스트(list), real 은 운영(N)/상용(Y) 데이터, week 는 보고 있는 주의 월요일
+    home: { poc: 'WEB', real: 'N', mode: 'schedule', menu: 'MAIN', week: mondayOf(Date.now()), cond: { ...HOME_COND }, applied: { ...HOME_COND }, page: 1, view: null },
+}
+const cur = () => state.detail[state.active.slice(7)]
+
+const newSection = (ch, no, pocs) => ({
+    no, fold: false, pocs: new Set(pocs),
+    urls: RESOLS.map(([cd, nm, stream]) => ({ cd, nm, stream, url: ch ? `https://live.example.com/${ch.chCd.toLowerCase()}/s${no}/${stream}/playlist.m3u8` : '', use: !!ch && (cd !== 'UHD' || no === 2) })),
+    still: { sel: ch ? 'HD' : '', use: !!ch, direct: '' }, preview: { sel: ch ? 'SD' : '', use: !!ch },
+})
+const newDetail = ch => ({
+    cd: ch.chCd,
+    draft: { ...ch, kwds: [...ch.kwds], tsH: String(Math.floor(ch.timeshift / 60)), tsM: String(ch.timeshift % 60) },
+    url: {
+        ndvrHost: ch.timeshift ? `ndvr-${ch.chCd.toLowerCase()}.example.com` : '',
+        audioUrl: `https://live.example.com/${ch.chCd.toLowerCase()}/audio/playlist.m3u8`,
+        showPoc: new Set(ch.pocs), adPoc: new Set(ch.sort === 'LIVE' ? ch.pocs.filter(v => v[0] !== '3') : []),
+        sections: [newSection(ch, 1, POCS.filter(p => p.g !== 'TV').map(p => p.v)), newSection(ch, 2, POCS.filter(p => p.g === 'TV').map(p => p.v))],
+    },
+})
+
+/* ================= 공통 마크업 ================= */
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const options = (items, selected) => items.map(([value, label]) => `<option value="${esc(value)}"${value === selected ? ' selected' : ''}>${esc(label)}</option>`).join('')
+const select = (attrs, items, selected, cls = '') => `<select class="em-select ${cls}" ${attrs}>${options(items, selected)}</select>`
+const formItem = (title, body, cls = '') => `<div class="form-item ${cls}"><p><span class="item-title">${title}</span></p><div>${body}</div></div>`
+const radio = (scope, name, items, checked, { disabled = [], rerender = false, key = '', attrs = '' } = {}) => `<ul class="radio-button">${items.map(([value, label]) => {
+    const off = disabled.includes(value)
+    return `<li><label class="${off ? 'disabled' : ''}"><input type="radio" name="${scope}_${name}_${key}" value="${value}" data-s="${scope}" data-f="${name}" ${attrs}${rerender ? ' data-r' : ''}${checked === value ? ' checked' : ''}${off ? ' disabled' : ''}>${label}</label></li>`
+}).join('')}</ul>`
+const check = (attrs, label, checked) => `<label class="em-check-item"><span class="em-checkbox-check"><input type="checkbox" ${attrs}${checked ? ' checked' : ''}></span>${label}</label>`
+let switchSeq = 0
+const toggle = (attrs, on) => {
+    const id = `sw${switchSeq++}`
+    return `<div class="switch-area"><div class="switch"><input type="checkbox" class="switch-input" id="${id}" ${attrs}${on ? ' checked' : ''}><label class="label" for="${id}"><span class="marble"></span><span class="use">사용</span><span class="unused">미사용</span></label></div></div>`
+}
+const table = (head, rows, cellCls = []) => `<div class="em-table lined">
+    ${head ? `<div class="em-table-head"><div class="em-table-tr">${head.map(h => `<div class="em-table-td"><span class="em-table-data">${h}</span></div>`).join('')}</div></div>` : ''}
+    <div class="em-table-body">${rows.map(cells => `<div class="em-table-tr">${cells.map((cell, i) => `<div class="em-table-td ${cellCls[i] ?? ''}">${cell}</div>`).join('')}</div>`).join('')}</div>
+</div>`
+const data = v => `<span class="em-table-data">${v}</span>`
+const pagination = (target, page, totalPage) => `<div class="em-pagination"><ul class="em-page-group">
+    <li class="em-page-prev${page <= 1 ? ' disabled' : ''}" data-act="page" data-target="${target}" data-page="${page - 1}">이전</li>
+    ${Array.from({ length: totalPage }, (_, i) => `<li class="${page === i + 1 ? 'active' : ''}" data-act="page" data-target="${target}" data-page="${i + 1}">${i + 1}</li>`).join('')}
+    <li class="em-page-next${page >= totalPage ? ' disabled' : ''}" data-act="page" data-target="${target}" data-page="${page + 1}">다음</li>
+</ul></div>`
+const pocBlock = (type, set, no = '') => `<div class="poc-kind"><div class="em-check-list">
+        ${POC_GROUPS.map(([g, name]) => check(`data-ch="poc-group" data-t="${type}" data-no="${no}" data-g="${g}"`, name, POCS.filter(p => p.g === g).every(p => set.has(p.v)))).join('')}
+    </div></div>
+    <ul class="poc-list">${POC_GROUPS.map(([g]) => `<li><div class="em-check-list">
+        ${POCS.filter(p => p.g === g).map(p => check(`data-ch="poc" data-t="${type}" data-no="${no}" data-v="${p.v}"`, p.n, set.has(p.v))).join('')}
+    </div></li>`).join('')}</ul>`
+
+/* ================= 알림 ================= */
+let modalConfirm = null
+function showConfirm(message, onConfirm) {
+    document.getElementById('confirmMessage').textContent = message
+    // 확인만 있는 알림(onConfirm 없음)은 취소 버튼을 숨긴다.
+    document.querySelector('[data-act="modal-cancel"]').style.display = onConfirm ? '' : 'none'
+    modalConfirm = onConfirm
+    document.getElementById('confirm').classList.add('show')
+}
+const showAlert = message => showConfirm(message, null)
+const notInPreview = () => showAlert('미리보기에서는 제공하지 않는 기능입니다.')
+function closeModal(ok) {
+    document.getElementById('confirm').classList.remove('show')
+    const fn = modalConfirm
+    modalConfirm = null
+    if (ok && fn) fn()
+}
+
+/* ================= GNB · 사이드 메뉴 ================= */
+const TOP_MENUS = ['콘텐츠', '운영', '상품', '회원', '빌링', '정산', '광고', '고객센터', '사이트', '시스템', '관리자']
+const TOP_KEYS = { 콘텐츠: 'content', 운영: 'ops' }
+// items: [메뉴명, 탭 키]. 탭 키가 없는 메뉴는 미리보기에서 열리지 않는다.
+const MENU = {
+    content: [
+        { id: 'channel', name: '채널', icon: 'broadcast', items: [['채널 관리', 'list'], ['채널 편성 관리'], ['EPG 채널 관리'], ['EPG 프로그램 관리'], ['PIP 채널 관리']] },
+        { id: 'meta', name: '메타', icon: 'film', items: [['프로그램 관리'], ['에피소드 관리'], ['영화 관리'], ['클립 관리']] },
+        { id: 'shorts', name: '숏츠', icon: 'video', items: [['숏츠 클립 관리']] },
+        { id: 'shortDrama', name: '숏드라마', icon: 'reel', items: [['프로그램 관리'], ['에피소드 관리']] },
+    ],
+    ops: [
+        { id: 'schedule', name: '편성', icon: 'list', items: [['홈 편성 관리', 'home'], ['배너 관리'], ['큐레이션 관리'], ['특별관 관리'], ['카테고리 관리']] },
+        { id: 'popup', name: '팝업 · 이벤트', icon: 'edit', items: [['팝업 관리', 'popup'], ['이벤트 관리'], ['이벤트 당첨자 관리']] },
+        { id: 'opsImage', name: '이미지', icon: 'film', items: [['로고 이미지 관리'], ['프로필 이미지 관리'], ['온보딩 관리']] },
+        { id: 'talk', name: '실시간 톡', icon: 'user', items: [['톡 관리'], ['톡 모니터링'], ['블랙리스트 관리'], ['금칙어 관리']] },
+        { id: 'release', name: '공개 예정', icon: 'clock', items: [['공개 예정 피드 관리']] },
+    ],
+}
+
+function renderShell() {
+    document.getElementById('logoMark').innerHTML = icon('play')
+    document.getElementById('userButton').innerHTML = `<li data-act="home">${icon('home')}<span>HOME</span></li>
+        <li data-act="preview-only">${icon('user')}<span>개인정보 수정</span></li>
+        <li data-act="logout">${icon('logout')}<span>LOG OUT</span></li>`
+}
+
+function renderTop() {
+    document.getElementById('topMenu').innerHTML = TOP_MENUS.map(name => {
+        const key = TOP_KEYS[name]
+        return `<div class="menu-item${key === state.top ? ' active' : ''}" data-act="${key ? 'top' : 'preview-only'}" data-top="${key ?? ''}"><span>${name}</span></div>`
+    }).join('')
+}
+
+function renderSide() {
+    const side = document.getElementById('subMenu')
+    // 채널 상세 탭은 채널 관리 메뉴에 속한다.
+    const activeKey = state.active.startsWith('detail:') ? 'list' : state.active
+    side.classList.toggle('fold', state.fold)
+    side.innerHTML = `<div class="em-tree-container"><div class="em-tree lined">
+        ${MENU[state.top].map(group => {
+            const expanded = state.expanded.has(group.id)
+            return `<div class="em-tree-group">
+                <div class="em-tree-item isRoot${expanded ? ' expanded' : ''}${group.items.some(([, key]) => key && key === activeKey) ? ' active' : ''}" data-act="tree" data-group="${group.id}">
+                    ${icon(group.icon, 'menu-icon')}<span class="em-tree-data">${group.name}</span>
+                </div>
+                ${expanded ? group.items.map(([name, key]) =>
+                    `<div class="em-tree-leaf${key && key === state.active ? ' active' : ''}" data-act="${key ? 'menu-open' : 'preview-only'}" data-key="${key ?? ''}"><span class="em-tree-data">${name}</span></div>`).join('') : ''}
+            </div>`
+        }).join('')}
+    </div></div><div class="side-menu" data-act="fold"></div>`
+}
+
+/* ================= 탭 ================= */
+function openTab(tab) {
+    if (!state.tabs.some(t => t.key === tab.key)) {
+        if (state.tabs.length >= MAX_TAB) return showAlert('메뉴 선택은 10개 이하로만 가능합니다.')
+        state.tabs.push(tab)
+    }
+    state.active = tab.key
+    render()
+}
+function closeTab(key) {
+    const index = state.tabs.findIndex(tab => tab.key === key)
+    if (index < 0) return
+    state.tabs.splice(index, 1)
+    // 닫은 탭이 활성 탭이면 오른쪽(없으면 마지막) 탭으로 옮긴다.
+    if (state.active === key) state.active = state.tabs[Math.min(index, state.tabs.length - 1)]?.key ?? ''
+    if (key.startsWith('detail:')) delete state.detail[key.slice(7)]
+    delete state.scroll[key]
+    render()
+}
+function openDetail(cd) {
+    const ch = findChannel(cd)
+    if (!ch) return
+    const key = `detail:${cd}`
+    if (!state.tabs.some(t => t.key === key) && state.tabs.length >= MAX_TAB) return showAlert('메뉴 선택은 10개 이하로만 가능합니다.')
+    state.detail[cd] ??= newDetail(ch)
+    openTab({ key, name: `C-${ch.chNm}` })
+}
+
+/* ================= 목록 화면 ================= */
+function filtered() {
+    const c = state.applied
+    const keyword = c.keywords.trim().toLowerCase()
+    return channels.filter(ch => {
+        if (keyword && !String(ch[c.type]).toLowerCase().includes(keyword)) return false
+        if (c.kind && ch.kind !== c.kind) return false
+        if (c.sort && ch.sort !== c.sort) return false
+        if (c.vodYn && (ch.sort === 'BINGE' || ch.vodYn !== c.vodYn)) return false
+        if (c.showYn && (showStatus(ch) === '비노출' ? 'N' : 'Y') !== c.showYn) return false
+        return true
+    })
+}
+
+const STATE_LABEL = { 노출: ['exposure', 'checkCircle', '노출'], 노출예약: ['reservation', 'clock', '노출 예약'], 비노출: ['unexposed', 'xCircle', '비노출'] }
+function listRow(ch) {
+    const [cls, iconName, label] = STATE_LABEL[showStatus(ch)]
+    return [
+        data(SORTS[ch.sort]), data(ch.chCd), `<span class="em-table-data" data-act="open" data-cd="${ch.chCd}">${esc(ch.chNm)}</span>`, data(ch.mcpNm), data(ch.scpCd), data(ch.scpNm),
+        data(ch.erpCd), data(esc(ch.erpNm)), data(KINDS[ch.kind]), data(ch.freeYn), data(ch.talkYn), data(ch.sort !== 'BINGE' ? ch.vodYn : ''),
+        `<span class="state ${cls}">${icon(iconName)}<span>${label}</span></span>`,
+        data(POCS.filter(p => ch.pocs.includes(p.v)).map(p => p.n).join(',')), data(ch.sort === 'VOD' ? ch.useYn : ''), data(`${ch.insDt}(${ch.insId})`),
+    ]
+}
+
+function listView() {
+    const c = state.cond
+    const rows = filtered()
+    const totalPage = Math.ceil(rows.length / PAGE_SIZE)
+    state.page = Math.max(1, Math.min(state.page, totalPage))
+    const pageRows = rows.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE)
+    const yn = [['', '전체'], ['Y', 'Y'], ['N', 'N']]
+
+    return `<div id="channelManagement"><section class="layer-wrapper vertical">
+        <div class="layer-header"><h3>채널 관리</h3></div>
+        <div class="layer-body">
+            <aside class="layer-divider"><div class="divider-body"><div class="search-form">
+                <div class="divider-header">
+                    <p class="divider-header-category">${icon('search')}<span>채널 검색</span></p>
+                    <div class="button-group">
+                        <button class="em-button default" data-act="search-reset">초기화</button>
+                        <button class="em-button default" data-act="search">${icon('search')}검색</button>
+                    </div>
+                </div>
+                <div class="search-area">
+                    ${formItem('검색 조건', select('data-s="cond" data-f="type"', [['chNm', '채널 명'], ['chCd', '채널 코드'], ['mcpNm', 'MCP 명'], ['scpNm', 'SCP 명']], c.type)
+                        + `<input type="text" data-s="cond" data-f="keywords" placeholder="검색어를 입력해주세요" value="${esc(c.keywords)}">`, 'divide')}
+                    ${formItem('방송 구분', select('data-s="cond" data-f="kind"', [['', '방송 전체'], ...Object.entries(KINDS)], c.kind), 'divide top-line')}
+                    ${formItem('채널 종류', select('data-s="cond" data-f="sort"', [['', '채널 전체'], ...Object.entries(SORTS)], c.sort), 'divide')}
+                    ${formItem('VOD\n여부', radio('cond', 'vodYn', yn, c.vodYn), 'divide')}
+                    ${formItem('노출 설정', radio('cond', 'showYn', [['', '전체'], ['Y', '노출(노출/노출예약)'], ['N', '비노출']], c.showYn))}
+                </div>
+            </div></div></aside>
+            <aside class="layer-divider"><div class="divider-body"><div id="channelManagementList">
+                <div class="divider-header"><p class="divider-header-category">${icon('list')}<span>채널 목록</span><span class="refresh-icon" data-act="refresh-list" title="새로고침">${icon('refresh')}</span></p></div>
+                <div class="table-top-wrap">
+                    <div class="total-count"><label>* 총 ${rows.length.toLocaleString()}개</label></div>
+                    <div class="button-wrap">
+                        <button class="em-button primary border" data-act="preview-only">${icon('download')}엑셀 다운로드</button>
+                        <button class="em-button primary" data-act="preview-only">등록</button>
+                    </div>
+                </div>
+                ${table(['채널 종류', '채널 코드', '채널 명', 'MCP 명', 'SCP 코드', 'SCP 명', 'ERP 채널 코드', 'ERP 채널 명', '방송 구분', '무료', '실시간 톡', 'VOD\n여부', '노출 상태', '서비스 POC', '사용', '등록 일시(아이디)'],
+                    pageRows.map(listRow), ['', '', 'text-emphasize'])}
+                ${pageRows.length ? '' : '<div class="no-result">검색 결과가 없습니다.</div>'}
+                ${pagination('list', state.page, totalPage)}
+            </div></div></aside>
+        </div>
+    </section></div>`
+}
+
+/* ================= 상세 화면 ================= */
+function infoSection(d) {
+    const f = d.draft
+    const sort = f.sort
+    const saved = findChannel(d.cd)
+    const live = sort === 'LIVE', vod = sort === 'VOD', spot = sort === 'SPOT', binge = sort === 'BINGE'
+    // 등록된 채널은 라이브↔스팟만 서로 바꿀 수 있다.
+    const sortDisabled = Object.keys(SORTS).filter(key => (live || spot ? !['LIVE', 'SPOT'].includes(key) : key !== sort))
+    const selectChannel = `<button class="em-button primary border" data-act="preview-only">${icon('assign')}채널 선택</button>`
+    const dateField = key => `<input type="date" data-s="draft" data-f="${key}D" data-r value="${f[`${key}D`]}">
+        <input type="time" data-s="draft" data-f="${key}T" value="${f[`${key}T`]}"${f[`${key}D`] ? '' : ' disabled'}>
+        ${f[`${key}D`] ? `<button class="em-button secondary border reset-date" data-act="reset-date" data-key="${key}" title="초기화">${icon('refresh')}</button>` : ''}`
+    const saveButton = `<div class="button-group"><button class="em-button primary" data-act="save-info">기본 정보 저장</button></div>`
+
+    const items = [
+        formItem('등록 일시(아이디)', `<p>${f.insDt}(${f.insId})</p>`, 'divide top-line'),
+        formItem('업데이트 일시(아이디)', `<p>${f.updDt}(${f.updId})</p>`, 'divide top-line'),
+        !binge && formItem('ERP 채널', `<div class="channel-code"><div class="channel-mapping">${selectChannel}<span class="channel">${esc(f.erpNm)} (${f.erpCd})</span></div></div>`, `button-add${live ? ' divide' : ''}`),
+        live && formItem('EPG 채널', `${selectChannel}<span class="channel">${esc(f.epgNm)} (${f.epgId})</span>`, 'divide'),
+        formItem('채널 코드', `<p>${f.chCd}</p>`, binge ? 'divide' : ''),
+        binge && formItem('PIP 채널', `${selectChannel}<p class="channel">${esc(f.pipNm)} (${f.pipId})</p>`, 'divide'),
+        formItem('채널 명', `<input type="text" data-s="draft" data-f="chNm" value="${esc(f.chNm)}">`, `required${vod ? '' : ' divide'}`),
+        spot && formItem('노출 채널 명', `<input type="text" data-s="draft" data-f="showChNm" value="${esc(f.showChNm)}">`, 'divide'),
+        live && formItem('자동 편성표', select('data-s="draft" data-f="sync"', [['EPG', 'EPG 자동편성'], ['', '편성 없음']], f.sync), 'divide'),
+        binge && formItem('자동 편성표', '<p>정주행 채널 자동 편성</p>', 'divide'),
+        formItem('CP사', `<button class="em-button primary border" data-act="preview-only">${icon('assign')}CP사 선택</button><p>MCP : ${f.mcpNm} (${f.mcpCd}) | SCP : ${f.scpNm}(${f.scpCd})</p>`, `cp required${binge ? '' : ' divide'}`),
+        !binge && formItem('VOD\n여부', `<p>${f.vodYn}</p>`, 'divide'),
+        !vod && formItem('실시간 톡 (사용 / 생성)', `<p>${f.talkYn} / ${f.talkYn}</p>`, 'divide'),
+        !vod && formItem('유/무료', radio('draft', 'freeYn', [['N', '유료'], ['Y', '무료']], f.freeYn), 'divide'),
+        formItem('방송 구분', select('data-s="draft" data-f="kind"', Object.entries(KINDS), f.kind), live || spot ? 'divide' : ''),
+        (live || spot) && formItem('타임머신', `<div class="time-machine">${select('data-s="draft" data-f="tsH"', Array.from({ length: 9 }, (_, i) => [String(i), String(i)]), f.tsH)}<span>시간</span></div>
+            <div class="time-machine">${select('data-s="draft" data-f="tsM"', [0, 10, 20, 30, 40, 50].map(m => [String(m), String(m)]), f.tsM)}<span>분</span></div>`, 'divide'),
+        formItem('장르', `<div class="keyword-button-box">${f.genres.map(name => `<div class="keyword-button-item"><p>${name}</p></div>`).join('')}
+            <button class="em-button primary border" data-act="preview-only">${icon('assign')}장르 선택</button></div>`, 'required'),
+        binge && formItem('[PIP] 채널 타입', `<p>${f.pipType}</p>`, 'divide'),
+        binge && formItem('[PIP] 프로그램 정보', `<p>${esc(f.pipPgm)} (${f.pipId})</p>`, 'divide'),
+        binge && formItem('[PIP] 방송 시작일', `<p>${f.pipStart}</p>`),
+        !vod && formItem('검색 키워드', `<div class="keyword-button-box">${f.kwds.map((kw, i) => `<div class="keyword-button-item"><p>${esc(kw)}</p><span class="del" data-act="kw-del" data-i="${i}">✕</span></div>`).join('')}</div>
+            <div class="input-wrap"><input type="text" id="kwInput" placeholder="키워드 입력 후 Enter"><button class="em-button default" data-act="kw-add">추가</button></div>`, 'width-full'),
+        !vod && formItem('노출 설정', `<div class="write-area">
+            ${formItem('노출 설정', radio('draft', 'showYn', [['Y', '노출'], ['N', '비노출']], f.showYn, { disabled: d.url.showPoc.size ? [] : ['Y'] }), 'divide top-line')}
+            ${formItem('노출 상태', `<p>${showStatus(saved)}</p>`, 'divide top-line')}
+            ${formItem('노출 시작 예약', dateField('showStart'), `divide${binge && f.showYn === 'Y' ? ' required' : ''}`)}
+            ${formItem('노출 종료 예약', dateField('showEnd'), `divide${binge && f.showYn === 'Y' ? ' required' : ''}`)}
+        </div>`),
+        vod && formItem('사용 여부', radio('draft', 'useYn', [['Y', '사용'], ['N', '미사용']], f.useYn)),
+        formItem('노출 순서\n(sort.no)', `<input type="text" data-s="draft" data-f="ordNo" value="${esc(f.ordNo)}" placeholder="최대 4자리 숫자만 입력할 수 있습니다." style="max-width:20rem">`, 'required'),
+    ]
+
+    return `<div id="channelDetailInfo" class="content-area">
+        ${formItem('채널 종류', radio('draft', 'sort', Object.entries(SORTS), sort, { disabled: sortDisabled, rerender: true }), 'channel-kind')}
+        <div class="main-title-wrap"><h4>기본 정보</h4>${saveButton}</div>
+        <div>${items.filter(Boolean).join('')}${saveButton}</div>
+    </div>`
+}
+
+function sectionView(section, titleNo) {
+    const bind = `data-no="${section.no}"`
+    const resolItems = [['', '화질 선택'], ...section.urls.filter(u => u.use).map(u => [u.cd, `${u.nm}(${u.stream})`])]
+    return `<div class="section-area${section.fold ? ' fold' : ''}">
+        <div class="section-title" data-act="fold-section" ${bind}>
+            <span>섹션 ${titleNo}</span>
+            ${section.no !== 1 ? `<button class="em-button danger border" data-act="del-section" ${bind}>${icon('trash')}섹션 삭제</button>` : ''}
+        </div>
+        ${section.fold ? '' : `${formItem('입력 POC', pocBlock('sec', section.pocs, section.no))}
+        ${formItem('URL 입력', `<div class="url">
+            ${table(['화질', 'URL', '사용 여부'], section.urls.map(u => [
+                data(`${u.nm}(${u.stream})`),
+                `<span class="em-table-data"><input type="text" data-s="res" ${bind} data-cd="${u.cd}" data-f="url" value="${esc(u.url)}"><button class="em-button default border" data-act="copy" ${bind} data-cd="${u.cd}">복사</button></span>`,
+                data(toggle(`data-s="res" ${bind} data-cd="${u.cd}" data-f="use" data-r`, u.use)),
+            ]))}
+            ${table(null, [
+                [data('스틸샷'), `<span class="em-table-data"><div class="stillshot-box">${select(`data-s="still" ${bind} data-f="sel" data-r${section.still.use ? '' : ' disabled'}`, [...resolItems, ['direct', '직접입력']], section.still.sel, 'long')}
+                    ${section.still.sel === 'direct' ? `<input type="text" data-s="still" ${bind} data-f="direct" value="${esc(section.still.direct)}" placeholder="https://">` : ''}</div></span>`,
+                    data(toggle(`data-s="still" ${bind} data-f="use" data-r`, section.still.use))],
+                [data('미리보기'), `<span class="em-table-data"><div class="stillshot-box">${select(`data-s="preview" ${bind} data-f="sel"${section.preview.use ? '' : ' disabled'}`, resolItems, section.preview.sel, 'long')}</div></span>`,
+                    data(toggle(`data-s="preview" ${bind} data-f="use" data-r`, section.preview.use))],
+            ])}
+        </div>`)}`}
+    </div>`
+}
+
+function urlSection(d) {
+    const { url } = d
+    const adProxy = ['LIVE', 'SPOT'].includes(d.draft.sort)
+    return `<div id="channelDetailUrl" class="content-area">
+        <div class="main-title-wrap"><h4>URL</h4><div class="button-group"><button class="em-button primary" data-act="save-url">URL 저장</button></div></div>
+        ${formItem('노출 POC', pocBlock('show', url.showPoc), 'top-line')}
+        ${adProxy ? formItem('대체 광고', pocBlock('ad', url.adPoc)) : ''}
+        ${formItem('타임머신\n(NDVR HOST)', `<input type="text" data-s="url" data-f="ndvrHost" value="${esc(url.ndvrHost)}">`)}
+        ${formItem('Audio URL', `<input type="text" data-s="url" data-f="audioUrl" value="${esc(url.audioUrl)}">`)}
+        ${url.sections.map((section, i) => sectionView(section, i + 1)).join('')}
+        <div class="button-group">
+            <button class="em-button primary border" data-act="add-section">섹션 추가</button>
+            <button class="em-button primary" data-act="save-url">URL 저장</button>
+        </div>
+    </div>`
+}
+
+function imageSection(d) {
+    const saveButton = `<div class="button-group"><button class="em-button primary" data-act="preview-only">이미지 저장</button></div>`
+    const row = (title, size, cls = '', top = '') => formItem(title, `<div class="image-row"><div class="image-box ${cls}">${size}</div>
+        <div><p class="size-label">권장 사이즈 ${size} (PNG)</p><button class="em-button default" data-act="preview-only" style="margin:.5rem 0 0">파일 선택</button></div></div>`, top)
+    return `<div id="channelDetailImage" class="content-area detail-image">
+        <div class="main-title-wrap"><h4>이미지</h4>${saveButton}</div>
+        ${row('채널 로고', '400 × 225', '', 'top-line')}
+        ${d.draft.sort !== 'BINGE' ? row('채널 화이트 로고', '400 × 225', 'white') : ''}
+        ${row('채널 이미지', '1280 × 720')}
+        ${saveButton}
+    </div>`
+}
+
+function detailView(cd) {
+    const d = state.detail[cd]
+    const ch = findChannel(cd)
+    if (!d || !ch) return '<div class="blind">채널 정보를 찾을 수 없습니다.</div>'
+    const vod = d.draft.sort === 'VOD'
+    const navItems = [['channelDetailInfo', '기본 정보'], !vod && ['channelDetailUrl', 'URL'], !vod && ['channelDetailImage', '이미지']].filter(Boolean)
+    return `<div id="channelManagementDetail"><div class="page-detail content-page-detail">
+        <div class="content-detail-title"><h2>${icon('edit')}채널 상세 - ${esc(ch.chNm)}</h2></div>
+        <div class="detail-area">
+            <div class="anchor-tab-box"><div class="anchor-tab">
+                <ul class="anchor-tab-list">${navItems.map(([link, title], i) => `<li class="${i ? '' : 'active'}" data-act="nav" data-link="${link}"><span>${title}</span></li>`).join('')}</ul>
+                <button class="em-button primary border" data-act="reload">${icon('refresh')}새로고침</button>
+            </div></div>
+            ${infoSection(d)}
+            ${vod ? '' : urlSection(d) + imageSection(d)}
+        </div>
+    </div></div>`
+}
+
+/* ================= 운영 › 팝업 관리 ================= */
+const POPUP_POCS = [['POC1', 'Web_PC'], ['POC2', 'App_AOS'], ['POC3', 'App_iOS'], ['POC4', 'TV_스마트 TV'], ['POC5', 'TV_셋톱박스']]
+// POC 이름의 앞부분(Web/App/TV)이 플랫폼 구분이다. 고른 플랫폼만 상세 입력 영역이 열린다.
+const pocType = value => POPUP_POCS.find(([id]) => id === value)[1].split('_')[0].toUpperCase()
+const PACKAGES = [['PKG1', '베이직'], ['PKG2', '스탠다드'], ['PKG3', '프리미엄']]
+const MEMBER = { '': '전체', paid: '유료', free: '무료' }
+const VIEW_YN = [['Y', '노출'], ['N', '비노출']]
+const VIEW_TYPES = [['OFF', '재노출 없음'], ['DAY', 'N일 후 재노출'], ['ALWAYS', '항상 재노출']]
+const OPEN_TYPES = [['BLANK', '새 창'], ['SELF', '현재 창']]
+const THUMB = { APP: [720, 960], WEB: [480, 600], TV: [1280, 720] }
+const POPUP_NAMES = ['신규 가입 첫 달 할인 안내', '연말 결산 이벤트', '서비스 점검 사전 안내', '오리지널 시리즈 공개 예고', '프로필 잠금 기능 업데이트', '이용권 변경 혜택 안내', '주말 영화 추천전',
+    '키즈 모드 개편 안내', '스포츠 생중계 일정 안내', '앱 업데이트 권장 안내', '친구 초대 이벤트', '시청 기록 이벤트 당첨 안내', '약관 개정 안내', '설 연휴 특집 편성', '신작 드라마 몰아보기',
+    '결제 수단 추가 안내', '여름 휴가 추천 콘텐츠', '라이브 콘서트 사전 알림', '제휴 카드 할인 안내', '화질 설정 가이드', '다운로드 기능 안내', '고객센터 운영 시간 변경', '개인정보 처리방침 변경 안내']
+const dayFromNow = n => ymd(new Date(Date.now() + n * 86400000))
+
+const newPocInfo = (type, n) => {
+    const blank = n === null
+    const link = blank ? '' : `https://www.example.com/event/${100 + n}`
+    const button = (viewName, url, viewType) => ({ viewYn: 'Y', viewType: blank ? 'OFF' : viewType, viewDay: blank ? 0 : 1, viewName: blank ? '' : viewName, openType: 'BLANK', url: blank ? '' : url })
+    return {
+        imageType: !blank && n % 5 === 2 ? 'multi' : 'single',
+        images: blank ? [] : Array.from({ length: n % 5 === 2 ? 3 : 1 }, (_, i) => ({ orderNo: i + 1 })),
+        linkUrl: type === 'TV' ? '' : link, openType: 'BLANK',
+        viewType: blank ? 'OFF' : ['OFF', 'DAY', 'ALWAYS'][n % 3], imageDay: 7, closeButtonYn: !blank && n % 2 ? 'Y' : 'N',
+        btn: { left: button('오늘 하루 보지 않기', '', 'DAY'), right: button('자세히 보기', link, 'OFF') },
+    }
+}
+let popupSeq = POPUP_NAMES.length
+let popups = POPUP_NAMES.map((popupName, i) => {
+    const memberType = ['', 'paid', 'free', 'paid'][i % 4]
+    const start = [-20, -3, 5, -40, -1][i % 5]
+    return {
+        id: i + 1, popupCode: `P${10231 + i * 13}`, popupName, memberType,
+        pocList: i % 4 === 0 ? POPUP_POCS.map(p => p[0]) : POPUP_POCS.filter((p, k) => (k + i) % 3 !== 1).map(p => p[0]),
+        packageId: memberType === 'paid' ? (i % 8 === 1 ? PACKAGES.map(p => p[0]) : ['PKG2', 'PKG3']) : [],
+        viewYn: i % 6 === 5 ? 'N' : 'Y',
+        startD: dayFromNow(start), startT: '00:00', endD: dayFromNow(start + [30, 14, 10, 20, 60][i % 5]), endT: '23:59',
+        updateDt: `2026-11-${pad(28 - (i % 25))} ${pad(9 + (i % 9))}:${pad((i * 23) % 60)}:${pad((i * 11) % 60)}`, updateId: ['operator02', 'admin01', 'manager03'][i % 3],
+        pocInfo: Object.fromEntries(Object.keys(THUMB).map(type => [type, newPocInfo(type, i)])),
+    }
+})
+const popupStatus = p => {
+    const now = fmt(new Date()).slice(0, 16)
+    if (p.viewYn !== 'Y' || now > `${p.endD} ${p.endT}`) return '비노출'
+    return now < `${p.startD} ${p.startT}` ? '노출예약' : '노출'
+}
+// 수정은 사본에 하고, 저장할 때만 목록에 반영한다.
+const popupDraft = p => p ? JSON.parse(JSON.stringify(p)) : {
+    id: null, popupCode: '', popupName: '', memberType: '', pocList: [], packageId: [], viewYn: 'Y',
+    startD: dayFromNow(0), startT: '00:00', endD: dayFromNow(0), endT: '23:59',
+    pocInfo: Object.fromEntries(Object.keys(THUMB).map(type => [type, newPocInfo(type, null)])),
+}
+const labelsOf = (list, items) => list.length === items.length ? '전체' : items.filter(([value]) => list.includes(value)).map(([, label]) => label).join(',')
+
+function popupFiltered() {
+    const c = state.popup.applied
+    const keyword = c.search.trim().toLowerCase()
+    return popups.filter(p => {
+        if (keyword && !p[c.type].toLowerCase().includes(keyword)) return false
+        if (c.memberType && p.memberType !== c.memberType) return false
+        if (c.poc && !p.pocList.includes(c.poc)) return false
+        return !c.viewStatus || popupStatus(p) === c.viewStatus
+    }).sort((a, b) => b.id - a.id)
+}
+
+function popupListView() {
+    const c = state.popup.cond
+    const rows = popupFiltered()
+    const totalPage = Math.ceil(rows.length / PAGE_SIZE)
+    state.popup.page = Math.max(1, Math.min(state.popup.page, totalPage))
+    const offset = (state.popup.page - 1) * PAGE_SIZE
+    const row = (p, i) => {
+        const [cls, iconName, label] = STATE_LABEL[popupStatus(p)]
+        return [
+            data(rows.length - offset - i), data(p.popupCode), `<span class="em-table-data" data-act="popup-open" data-id="${p.id}">${esc(p.popupName)}</span>`,
+            data(labelsOf(p.pocList, POPUP_POCS)), data(MEMBER[p.memberType]), data(p.memberType === 'free' ? '-' : p.memberType ? labelsOf(p.packageId, PACKAGES) : '전체'),
+            data(`${p.startD} ${p.startT} ~\n${p.endD} ${p.endT}`), `<span class="state ${cls}">${icon(iconName)}<span>${label}</span></span>`, data(p.viewYn), data(`${p.updateDt} (${p.updateId})`),
+        ]
+    }
+    return `<div id="popup"><section class="layer-wrapper vertical">
+        <div class="layer-header"><h3>팝업 관리</h3></div>
+        <div class="layer-body">
+            <aside class="layer-divider"><div class="divider-body"><div class="search-form">
+                <div class="divider-header">
+                    <p class="divider-header-category">${icon('search')}<span>팝업 검색</span></p>
+                    <div class="button-group">
+                        <button class="em-button default" data-act="popup-reset">초기화</button>
+                        <button class="em-button default" data-act="popup-search">${icon('search')}검색</button>
+                    </div>
+                </div>
+                <div class="search-area">
+                    ${formItem('검색 조건', select('data-s="pcond" data-f="type"', [['popupName', '팝업 명'], ['popupCode', '팝업 코드']], c.type)
+                        + `<input type="text" data-s="pcond" data-f="search" placeholder="검색어를 입력해주세요" value="${esc(c.search)}">`)}
+                    ${formItem('회원 타입', select('data-s="pcond" data-f="memberType"', Object.entries(MEMBER), c.memberType), 'divide')}
+                    ${formItem('노출 POC', select('data-s="pcond" data-f="poc"', [['', '전체'], ...POPUP_POCS], c.poc), 'divide')}
+                    ${formItem('노출 상태', radio('pcond', 'viewStatus', [['', '전체'], ['노출', '노출'], ['노출예약', '노출 예약'], ['비노출', '비노출']], c.viewStatus))}
+                </div>
+            </div></div></aside>
+            <aside class="layer-divider"><div class="divider-body"><div id="popupList">
+                <div class="divider-header"><p class="divider-header-category">${icon('list')}<span>팝업 목록</span><span class="refresh-icon" data-act="popup-refresh" title="새로고침">${icon('refresh')}</span></p></div>
+                <div class="table-top-wrap">
+                    <div class="total-count"><label>* 총 ${rows.length.toLocaleString()}개</label></div>
+                    <div class="button-wrap"><button class="em-button primary" data-act="popup-regist">등록</button></div>
+                </div>
+                ${table(['No', '팝업 코드', '팝업 명', '노출 POC', '회원 타입', '이용권 그룹', '노출 기간', '노출 상태', '노출 설정', '업데이트 일시(아이디)'],
+                    rows.slice(offset, offset + PAGE_SIZE).map(row), ['', '', 'text-emphasize'])}
+                ${rows.length ? '' : '<div class="no-result">검색 결과가 없습니다.</div>'}
+                ${pagination('popup', state.popup.page, totalPage)}
+            </div></div></aside>
+        </div>
+    </section></div>`
+}
+
+const formGroup = (title, body) => `<div class="form-group"><p class="form-group-title">${title}</p><div class="form-group-children">${body}</div></div>`
+
+// 플랫폼(APP·WEB·TV)별 입력 영역: 이미지 + 버튼
+function platformGroup(type, d) {
+    const info = d.pocInfo[type]
+    const p = `data-p="${type}"`
+    const bind = `data-s="pinfo" ${p}`
+    const appWeb = type !== 'TV'
+    const [width, height] = THUMB[type]
+    const thumb = size => `<div class="popup-thumb" style="width:${Math.round(width * size / height)}px;height:${size}px">${width}<br>× ${height}</div>`
+    const path = no => `https://image.example.com/popup/${d.popupCode || 'new'}/${type.toLowerCase()}_${no}.png`
+
+    const single = `<div class="file-wrapper">
+        <div class="file-box"><label data-act="preview-only">${icon('assign')}${info.images.length ? '파일 변경' : '파일 추가'}</label></div>
+        ${info.images.length ? `<p class="text-link">${path(1)}</p><p class="image-size">* 이미지 사이즈 : ${width} x ${height} px</p>${thumb(96)}` : ''}
+    </div>`
+    const multi = `${info.images.length < 6 ? `<button class="em-button default add-image" data-act="pimg-add" ${p}>이미지 구좌 추가</button>` : ''}
+        ${table(['순서', '이미지', '삭제'], info.images.map(image => [
+            data(image.orderNo),
+            `<span class="em-table-data">${thumb(56)}<span class="text-link" style="margin:0">${path(image.orderNo)}</span></span>`,
+            `<button class="em-button danger border" data-act="pimg-del" ${p} data-no="${image.orderNo}">삭제</button>`,
+        ]))}
+        ${info.images.length ? '' : '<div class="no-result">등록된 내역이 없습니다.</div>'}`
+
+    const buttonForm = side => {
+        const b = info.btn[side]
+        const bbind = `data-s="pbtn" ${p} data-b="${side}"`
+        return `<div class="button-wrap-table">
+            <div class="button-header"><div class="button-line">${['버튼 노출 여부', '버튼 노출 주기 설정', '버튼 명'].map(text => `<div class="button-label"><div class="button-text">${text}</div></div>`).join('')}</div></div>
+            <div class="button-body">
+                <div class="button-line">
+                    <div class="button-label"><div class="button-data">${radio('pbtn', 'viewYn', VIEW_YN, b.viewYn, { key: `${type}_${side}`, attrs: `${p} data-b="${side}"` })}</div></div>
+                    <div class="button-label view-date"><div class="button-data">${select(`${bbind} data-f="viewType" data-r`, VIEW_TYPES, b.viewType, 'mid')}
+                        ${b.viewType === 'DAY' ? `<input type="text" ${bbind} data-f="viewDay" value="${esc(b.viewDay)}"><p>일</p>` : ''}</div></div>
+                    <div class="button-label"><div class="button-data"><input type="text" ${bbind} data-f="viewName" value="${esc(b.viewName)}" placeholder="공백 포함 최대 12자 입력" maxlength="12"></div></div>
+                </div>
+                <div class="button-line link-url">
+                    <div class="button-label"><div class="button-data">버튼 링크 URL</div></div>
+                    <div class="button-label"><div class="button-data"><input type="text" ${bbind} data-f="url" value="${esc(b.url)}" placeholder="URL">${select(`${bbind} data-f="openType"`, OPEN_TYPES, b.openType)}</div></div>
+                </div>
+            </div>
+        </div>`
+    }
+
+    return formGroup(type, `<div id="popupImageForm">${formGroup('이미지', [
+            formItem('팝업 UI', radio('pinfo', 'imageType', [['single', '단일 이미지'], ['multi', '다중 이미지']], info.imageType, { key: type, attrs: p, rerender: true }), 'required'),
+            formItem('이미지', info.imageType === 'single' ? single : multi, 'popup-image required'),
+            appWeb ? formItem('팝업 이미지\n링크 URL', `<input type="text" ${bind} data-f="linkUrl" value="${esc(info.linkUrl)}" placeholder="URL">${select(`${bind} data-f="openType"`, OPEN_TYPES, info.openType)}`, 'web-link-url') : '',
+            formItem('팝업 이미지 노출\n주기 설정', select(`${bind} data-f="viewType" data-r`, VIEW_TYPES, info.viewType, 'mid')
+                + (info.viewType === 'DAY' ? `<input type="text" ${bind} data-f="imageDay" value="${esc(info.imageDay)}"><p>일</p>` : ''), 'image-day required'),
+        ].join(''))}</div>
+        <div id="popupButtonForm">${formGroup('버튼', [
+            formItem('좌측 버튼', buttonForm('left')),
+            formItem('우측 버튼', buttonForm('right')),
+            appWeb ? formItem('닫기 버튼', radio('pinfo', 'closeButtonYn', VIEW_YN, info.closeButtonYn, { key: type, attrs: p })) : '',
+        ].join(''))}</div>`)
+}
+
+function popupDetailView() {
+    const d = state.popup.view
+    const types = new Set(d.pocList.map(pocType))
+    const checkAll = (name, items, list) => `<div class="em-check-list">${check(`data-ch="${name}" data-v="all"`, '전체', list.length === items.length)}
+        ${items.map(([value, label]) => check(`data-ch="${name}" data-v="${value}"`, label, list.includes(value))).join('')}</div>`
+    return `<div id="popupDetail"><div class="page-detail">
+        <div class="page-detail-title"><h2>${icon('edit')}${d.id ? '팝업 상세' : '팝업 등록'}</h2><span class="close" data-act="popup-cancel" title="닫기">✕</span></div>
+        <div class="detail-title"><h4>${d.id ? '글 수정' : '글 등록'}</h4>${d.id ? `<button class="em-button danger border" data-act="popup-delete">${icon('trash')}삭제</button>` : ''}</div>
+        <div class="detail-area form-group-shape">
+            ${formItem('팝업 코드', `<span class="span-title">${d.popupCode}</span>`, d.id ? 'required' : '')}
+            ${formItem('팝업 명', `<input type="text" data-s="pop" data-f="popupName" value="${esc(d.popupName)}">`, 'required')}
+            ${formItem('노출 플랫폼', `<span class="help">* 노출 플랫폼 선택 시 추가 입력 항목이 노출됩니다.</span>${checkAll('popup-poc', POPUP_POCS, d.pocList)}`, 'required')}
+            ${formItem('회원 타입', select('data-s="pop" data-f="memberType" data-r', Object.entries(MEMBER), d.memberType), 'required')}
+            ${d.memberType === 'paid' ? formItem('이용권 그룹', checkAll('popup-pkg', PACKAGES, d.packageId), 'required') : ''}
+            ${Object.keys(THUMB).filter(type => types.has(type)).map(type => platformGroup(type, d)).join('')}
+            ${formItem('팝업 노출 설정', radio('pop', 'viewYn', VIEW_YN, d.viewYn, { rerender: true }), 'required')}
+            ${d.viewYn === 'Y' ? formItem('팝업 노출 기간', `<div class="date">
+                <input type="date" data-s="pop" data-f="startD" value="${d.startD}"><input type="time" data-s="pop" data-f="startT" value="${d.startT}"><label>~</label>
+                <input type="date" data-s="pop" data-f="endD" value="${d.endD}"><input type="time" data-s="pop" data-f="endT" value="${d.endT}">
+            </div>`, 'required') : ''}
+        </div>
+        <div class="button-group">
+            <button class="em-button primary" data-act="popup-save">저장</button>
+            <button class="em-button default" data-act="popup-cancel">취소</button>
+        </div>
+    </div></div>`
+}
+const popupView = () => (state.popup.view ? popupDetailView() : popupListView())
+
+function savePopup() {
+    const d = state.popup.view
+    if (!d.popupName.trim()) return showAlert('팝업 명을 입력해 주세요.')
+    if (!d.pocList.length) return showAlert('노출 플랫폼을 선택해 주세요.')
+    if (d.memberType === 'paid' && !d.packageId.length) return showAlert('이용권 그룹을 선택해 주세요.')
+    if (d.viewYn === 'Y' && `${d.startD} ${d.startT}` >= `${d.endD} ${d.endT}`) return showAlert('팝업 노출 기간을 확인해 주세요.')
+    showConfirm('저장하시겠습니까?', () => {
+        const saved = { ...d, popupName: d.popupName.trim(), updateDt: fmt(new Date()), updateId: 'demo_user' }
+        if (d.id) popups = popups.map(p => (p.id === d.id ? saved : p))
+        else {
+            saved.id = ++popupSeq
+            saved.popupCode = `P${10231 + saved.id * 13}`
+            popups.push(saved)
+        }
+        state.popup.view = null
+        renderFromTop()
+        showAlert('저장되었습니다.')
+    })
+}
+
+/* ================= 운영 › 홈 편성 관리 ================= */
+const HOME_POCS = [['WEB', 'WEB'], ['APP', 'APP'], ['TV', 'TV']]
+const HOME_MENUS = [['MAIN', '홈'], ['DRAMA', '드라마'], ['ENTERTAINMENT', '예능'], ['MOVIE', '영화'], ['LIVE', '라이브'], ['SPORTS', '스포츠'], ['ANIMATION', '애니'], ['NEWS', '시사']]
+const BAND_TYPES = {
+    BANNER: ['배너', { MAIN: '메인 배너', LINE: '띠 배너' }], CURATION: ['큐레이션', { BASIC: '기본', RANKING: '랭킹' }],
+    SPECIAL: ['스페셜관', null], CATEGORY: ['장르', null], API: ['API', null],
+}
+const BAND_PRESETS = [
+    ['BANNER', 'MAIN', '메인 배너', ['겨울 특집 메인 배너', '신작 공개 배너']], ['API', '', '시청 중인 콘텐츠', ['이어보기 API']],
+    ['CURATION', 'RANKING', '실시간 인기 TOP 20', ['인기 랭킹 큐레이션']], ['CURATION', 'BASIC', '이번 주 신작', ['신작 드라마 모음', '신작 예능 모음']],
+    ['BANNER', 'LINE', '이용권 안내', ['이용권 띠 배너']], ['SPECIAL', '', '오리지널관', ['오리지널 스페셜관']],
+    ['CATEGORY', '', '장르별 추천', ['로맨스', '스릴러', '코미디']], ['CURATION', 'BASIC', '주말에 몰아보기', ['완결 시리즈 모음']], ['CURATION', 'BASIC', '키즈 추천', ['키즈 인기작']],
+]
+const YN_ITEMS = [['true', 'Y'], ['false', 'N']]
+const hm = ms => fmt(new Date(ms)).slice(11, 16)
+const mdhm = ms => fmt(new Date(ms)).slice(5, 16)
+const ymdhm = ms => fmt(new Date(ms)).slice(0, 16)
+
+// 편성은 이번 주 월요일을 기준으로 만든다. [시작, 끝](월요일 0시부터의 시간), 상용 배포 여부
+const SCHEDULE_PLAN = [[-264, -96, true], [-96, 34, true], [34, 82, true], [82, 106, false], [120, 126, false], [126, 196, true], [204, 330, false]]
+let scheduleSeq = 0
+let schedules = HOME_POCS.flatMap(([poc], p) => HOME_MENUS.flatMap(([menu], m) => SCHEDULE_PLAN.map(([from, to, deployed], k) => {
+    const n = scheduleSeq++
+    const shift = ((p * 3 + m) % 4) * 2
+    const base = mondayOf(Date.now())
+    return {
+        id: n + 1, code: `HS${10001 + n}`, poc, menu, deployed,
+        start: base + (from + shift) * 3600000, end: base + (to + shift) * 3600000,
+        bands: Array.from({ length: 5 + (n % 4) }, (_, i) => {
+            const [main, sub, title, items] = BAND_PRESETS[(n + i) % BAND_PRESETS.length]
+            return { code: `BD${20001 + ((n * 7 + i * 13) % 900)}`, main, sub, title, items: [...items], moreYn: String(main === 'CURATION'), viewYn: String((n + i) % 6 !== 5) }
+        }),
+        updateDt: `2026-11-${pad(28 - ((n + k) % 25))} ${pad(9 + (n % 9))}:${pad((n * 19) % 60)}:${pad((n * 7) % 60)}`, updateId: ['operator02', 'admin01', 'manager03'][n % 3],
+    }
+})))
+const homeStatus = s => (Date.now() < s.start ? '노출예약' : Date.now() > s.end ? '비노출' : '노출')
+const homeRange = s => `편성 스케줄 코드 : ${s.code}\n편성 일시 : ${mdhm(s.start)}~${mdhm(s.end)}`
+// 보고 있는 POC·상단 메뉴 TAB·데이터 종류에 해당하는 편성. 상용 데이터는 상용 배포된 편성만 보인다.
+const homeScoped = () => {
+    const hs = state.home
+    return schedules.filter(s => s.poc === hs.poc && (!hs.menu || s.menu === hs.menu) && (hs.real === 'N' || s.deployed))
+}
+const homeDraft = s => {
+    const today = new Date().setHours(0, 0, 0, 0)
+    const base = s ? JSON.parse(JSON.stringify(s)) : { id: null, code: '', poc: state.home.poc, menu: state.home.menu || 'MAIN', deployed: false, bands: [], start: today, end: today + 86340000 }
+    return { ...base, startD: ymd(new Date(base.start)), startT: hm(base.start), endD: ymd(new Date(base.end)), endT: hm(base.end), checked: [] }
+}
+
+function homeGrid() {
+    const hs = state.home
+    const real = hs.real === 'Y'
+    const now = Date.now()
+    const list = homeScoped().sort((a, b) => a.start - b.start)
+    const days = Array.from({ length: 7 }, (_, i) => addDays(hs.week, i))
+    const times = `<div class="schedule-time">${['00', '04', '08', '12', '16', '20', '24'].map(time => `<div class="time">${time}:00</div>`).join('')}</div>`
+    const block = (s, minutes) => {
+        const range = `${mdhm(s.start)}~${mdhm(s.end)}`
+        // 버튼은 칸이 충분히 클 때만 넣는다(짧은 편성은 제목만, 나머지는 툴팁으로).
+        const button = minutes < 180 ? ''
+            : !real && !s.deployed && s.end > now ? `<button class="em-button default" data-act="home-deploy" data-id="${s.id}">상용 배포</button>`
+            : real && s.start > now ? `<button class="em-button default" data-act="home-deploy-cancel" data-id="${s.id}">상용 취소</button>` : ''
+        return `<div class="schedule-program${s.deployed ? ' deploy' : ''}${s.deployed && s.start <= now && now <= s.end ? ' selected' : ''}" style="height:${minutes / 14.4}%"
+            data-act="home-open" data-id="${s.id}" title="${homeRange(s)}"><p class="schedule-title">${s.code}\n${range}</p>${button}</div>`
+    }
+    const day = dayStart => {
+        const dayEnd = addDays(dayStart, 1)
+        let cursor = dayStart
+        let html = ''
+        // 하루를 편성 칸과 빈 칸으로 나눠 분 단위 비율로 쌓는다. 날짜를 넘는 편성은 그날 분량만 그린다.
+        list.forEach(s => {
+            const from = Math.max(s.start, dayStart)
+            const to = Math.min(s.end, dayEnd)
+            if (to <= from) return
+            if (from > cursor) html += `<div class="schedule-program empty" style="height:${(from - cursor) / 864000}%"></div>`
+            html += block(s, (to - from) / 60000)
+            cursor = to
+        })
+        return `<div class="schedule-day">${html}</div>`
+    }
+    return `<div id="homeScheduleList"><div class="detail-area">
+        <div class="setting">
+            <div class="date">
+                <button class="prev" data-act="home-week" data-move="-7" aria-label="이전 주"></button>
+                <input type="date" data-ch="home-date" value="${ymd(new Date(hs.week))}">~<input type="date" data-ch="home-date" value="${ymd(new Date(days[6]))}">
+                <button class="next" data-act="home-week" data-move="7" aria-label="다음 주"></button>
+            </div>
+            <div class="button-wrap"><button class="em-button default" data-act="preview-only">업데이트 이력</button></div>
+        </div>
+        <div class="schedule-header">
+            <div class="schedule-time"></div>
+            ${days.map(ms => {
+                const d = new Date(ms)
+                return `<div class="header${ymd(d) === ymd(new Date()) ? ' today' : ''}"><div class="date"><span>${pad(d.getMonth() + 1)}/${pad(d.getDate())}(${'일월화수목금토'[d.getDay()]})</span></div></div>`
+            }).join('')}
+        </div>
+        <div class="schedule-body">${times}<div class="schedule-contents">${times}${days.map(day).join('')}</div></div>
+        <div class="schedule-legend">
+            <span><i style="background:rgba(245,249,255,.75);border:.1rem dotted #2761ef"></i>운영 저장</span>
+            <span><i style="background:rgba(255,253,245,.75);border:.1rem dotted #ffb100"></i>상용 배포</span>
+            <span><i style="background:rgba(255,245,224,.75);border:1px solid #ffb100"></i>현재 상용 중</span>
+        </div>
+    </div></div>`
+}
+
+function homeFiltered() {
+    const c = state.home.applied
+    const keyword = c.search.trim().toLowerCase()
+    return homeScoped().filter(s => {
+        if (keyword && !s.code.toLowerCase().includes(keyword)) return false
+        if (c.deployYn && (s.deployed ? 'Y' : 'N') !== c.deployYn) return false
+        if (c.startD && ymd(new Date(s.end)) < c.startD) return false
+        if (c.endD && ymd(new Date(s.start)) > c.endD) return false
+        return !c.viewStatus || homeStatus(s) === c.viewStatus
+    }).sort((a, b) => b.start - a.start)
+}
+
+function homeList() {
+    const hs = state.home
+    const c = hs.cond
+    const rows = homeFiltered()
+    const totalPage = Math.ceil(rows.length / PAGE_SIZE)
+    hs.page = Math.max(1, Math.min(hs.page, totalPage))
+    const offset = (hs.page - 1) * PAGE_SIZE
+    const row = (s, i) => {
+        const [cls, iconName, label] = STATE_LABEL[homeStatus(s)]
+        return [
+            data(rows.length - offset - i), data(s.code), `<span class="em-table-data" data-act="home-open" data-id="${s.id}">${ymdhm(s.start)} ~ ${ymdhm(s.end)}</span>`,
+            data(HOME_MENUS.find(([value]) => value === s.menu)[1]), data(s.deployed ? '상용 배포' : '저장'), `<span class="state ${cls}">${icon(iconName)}<span>${label}</span></span>`,
+            data(`${s.bands.length}개 (노출 밴드 ${s.bands.filter(b => b.viewYn === 'true').length}개)`), data(`${s.updateDt}(${s.updateId})`),
+        ]
+    }
+    return `<div id="homeScheduleSearch"><div class="search-form">
+        <div class="divider-header">
+            <p class="divider-header-category">${icon('search')}<span>홈 편성 검색</span></p>
+            <div class="button-group">
+                <button class="em-button default" data-act="home-reset">초기화</button>
+                <button class="em-button default" data-act="home-search">${icon('search')}검색</button>
+            </div>
+        </div>
+        <div class="search-area">
+            ${formItem('검색 조건', select('data-s="hcond" data-f="type"', [['code', '편성 스케줄 코드']], c.type)
+                + `<input type="text" data-s="hcond" data-f="search" placeholder="검색어를 입력해주세요" value="${esc(c.search)}">`)}
+            ${formItem('편성 상태', select('data-s="hcond" data-f="deployYn"', hs.real === 'Y' ? [['Y', '상용 배포']] : [['', '전체'], ['N', '저장'], ['Y', '상용 배포']], hs.real === 'Y' ? 'Y' : c.deployYn), 'divide')}
+            ${formItem('편성 일시', `<input type="date" data-s="hcond" data-f="startD" value="${c.startD}"><span class="exposure-period">~</span><input type="date" data-s="hcond" data-f="endD" value="${c.endD}">`, 'divide')}
+            ${formItem('노출 상태', radio('hcond', 'viewStatus', [['', '전체'], ['노출', '노출'], ['노출예약', '노출 예약'], ['비노출', '비노출']], c.viewStatus))}
+        </div>
+    </div></div>
+    <div id="scheduleRowList">
+        <div class="divider-header"><p class="divider-header-category">${icon('list')}<span>홈 편성 목록</span><span class="refresh-icon" data-act="home-refresh" title="새로고침">${icon('refresh')}</span></p></div>
+        <div class="table-top-wrap">
+            <div class="total-count"><label>* 총 ${rows.length.toLocaleString()}개</label></div>
+            <div class="button-wrap"><button class="em-button default" data-act="preview-only">업데이트 이력</button></div>
+        </div>
+        ${table(['No', '편성 스케줄 코드', '편성 일시', '상단 메뉴 TAB', '편성 상태', '노출 상태', '밴드 개수', '업데이트 일시(아이디)'],
+            rows.slice(offset, offset + PAGE_SIZE).map(row), ['', '', 'text-emphasize'])}
+        ${rows.length ? '' : '<div class="no-result">검색 결과가 없습니다.</div>'}
+        ${pagination('home', hs.page, totalPage)}
+    </div>`
+}
+
+function homeMainView() {
+    const hs = state.home
+    // 리스트에서는 상단 메뉴 TAB "전체"를 볼 수 있다.
+    const tabs = hs.mode === 'list' ? [['', '전체'], ...HOME_MENUS] : HOME_MENUS
+    return `<div id="homeSchedule"><section class="layer-wrapper vertical">
+        <div class="layer-header"><h3>홈 편성 관리</h3><p class="layer-description">* 편성된 스케줄이 없을 경우 이전 상용 스케줄이 연장됩니다.</p></div>
+        <div class="layer-body">
+            <aside class="layer-divider"><div class="divider-body"><div>
+                <div class="poc-data-select">
+                    ${select('data-s="hs" data-f="poc" data-r aria-label="POC"', HOME_POCS, hs.poc)}
+                    ${select('data-s="hs" data-f="real" data-r aria-label="데이터"', [['N', '운영 데이터'], ['Y', '상용 데이터']], hs.real)}
+                    <div class="square-toggle-wrapper">${[['schedule', '스케줄'], ['list', '리스트']].map(([value, label]) =>
+                        `<p class="${hs.mode === value ? 'active-toggle' : ''}" data-act="home-toggle" data-v="${value}">${label}</p>`).join('')}</div>
+                </div>
+                <div class="schedule-menu">
+                    <div class="lined-tabs">${tabs.map(([value, label]) => `<div class="lined-tab${hs.menu === value ? ' active' : ''}" data-act="home-tab" data-menu="${value}">${label}</div>`).join('')}</div>
+                    ${hs.real === 'N' ? '<div class="schedule-button"><button class="em-button primary" data-act="home-regist">등록</button></div>' : ''}
+                </div>
+            </div></div></aside>
+            <aside class="layer-divider"><div class="divider-body">${hs.mode === 'schedule' ? homeGrid() : homeList()}</div></aside>
+        </div>
+    </section></div>`
+}
+
+function homeDetailView() {
+    const d = state.home.view
+    // 상용 배포된 편성은 내용을 바꿀 수 없다.
+    const real = d.deployed
+    const off = real ? ' disabled' : ''
+    const menuLabel = HOME_MENUS.find(([value]) => value === d.menu)[1]
+    const orderItems = d.bands.map((_, i) => [String(i + 1), String(i + 1)])
+    let front = 0
+    const rows = d.bands.map((band, i) => {
+        const frontNo = String(band.viewYn === 'true' ? ++front : '-')
+        const subs = BAND_TYPES[band.main][1]
+        const bind = `data-s="band" data-i="${i}"`
+        return [
+            !real && `<span class="em-table-data"><input type="checkbox" data-ch="band-check" data-i="${i}"${d.checked.includes(i) ? ' checked' : ''}></span>`,
+            data(select(`data-ch="band-order" data-i="${i}"${off}`, orderItems, String(i + 1), 'short')),
+            data(select('disabled', [[frontNo, frontNo]], frontNo, 'short')),
+            data(band.code || '-'),
+            `<div class="band-flex-column">
+                <div class="band-flex">${select(`${bind} data-f="main" data-ch="band-main"${off}`, Object.entries(BAND_TYPES).map(([value, [label]]) => [value, label]), band.main)}
+                    ${subs ? select(`${bind} data-f="sub"${off}`, Object.entries(subs), band.sub) : ''}</div>
+                <div>${real ? `<p>${esc(band.title)}</p>` : `<input type="text" ${bind} data-f="title" value="${esc(band.title)}" placeholder="최대 30자 입력" maxlength="30">`}</div>
+            </div>`,
+            `<div class="broadcast-list">${band.items.map(name => `<span class="badge">${esc(name)}</span>`).join('')}${real ? '' : '<button class="em-button default" data-act="preview-only">추가</button>'}</div>`,
+            data(select(`${bind} data-f="moreYn"${off}`, YN_ITEMS, band.moreYn, 'short')),
+            data(select(`${bind} data-f="viewYn" data-r${off}`, YN_ITEMS, band.viewYn, 'short')),
+        ].filter(Boolean)
+    })
+    const head = [
+        !real && `<input type="checkbox" data-ch="band-check-all"${d.bands.length && d.checked.length === d.bands.length ? ' checked' : ''}>`,
+        '편성 순서', '프론트\n노출 순서', '밴드 코드', '밴드 타입\n밴드 명', '밴드 편성', '더보기\n사용 여부', '노출 설정',
+    ].filter(Boolean)
+    const dateTime = key => `<input type="date" data-s="hdraft" data-f="${key}D" value="${d[`${key}D`]}"><input type="time" data-s="hdraft" data-f="${key}T" value="${d[`${key}T`]}">`
+
+    return `<div id="homeScheduleDetail"><div class="page-detail">
+        <div class="page-detail-title"><h2>${icon('edit')}${menuLabel} ${d.id ? '편성 상세 정보' : '편성 등록'}</h2><span class="close" data-act="home-cancel" title="닫기">✕</span></div>
+        <div class="detail-area">
+            <div class="button-area">
+                <p class="sub-title">* 편성 정보</p>
+                ${!real && d.id ? '<button class="em-button danger" data-act="band-all-delete">전체 삭제</button>' : ''}
+            </div>
+            <div class="search-area">
+                ${formItem('편성 스케줄 코드', `<p>${d.code}</p>`)}
+                ${formItem('편성 일시', real ? `<p>${d.startD} ${d.startT} ~ ${d.endD} ${d.endT}</p>` : `${dateTime('start')}<span class="exposure-period">~</span>${dateTime('end')}`)}
+                ${formItem('밴드 개수', `<p>${d.bands.length}개 (노출 밴드 ${front}개)</p>`)}
+            </div>
+        </div>
+        <div class="sticky-area"><div id="bandScheduleList"><div class="detail-area">
+            ${real ? '' : `<div class="button-area">
+                <div class="band-group-setting">
+                    <button class="em-button default" data-act="preview-only">밴드 그룹 설정</button>
+                    <button class="em-button default" data-act="preview-only">밴드 그룹 해제</button>
+                    <button class="em-button danger" data-act="band-delete">선택 밴드 삭제</button>
+                </div>
+                <div class="band-setting">
+                    <button class="em-button default" data-act="preview-only">기존 편성 연동</button>
+                    <button class="em-button primary border" data-act="band-add">${icon('assign')}밴드 추가</button>
+                    ${d.id ? '<button class="em-button danger" data-act="home-save" data-deploy="1">상용 배포</button>' : ''}
+                    <button class="em-button primary" data-act="home-save">저장</button>
+                </div>
+            </div>`}
+            <div id="bandGroupTable" class="${real ? 'real' : ''}">${table(head, rows)}${rows.length ? '' : '<div class="no-result">밴드 추가 시 편성 목록이 노출됩니다.</div>'}</div>
+        </div></div></div>
+        <div class="button-group">
+            ${real ? '' : '<button class="em-button primary" data-act="home-save">저장</button>'}
+            <button class="em-button default" data-act="home-cancel">취소</button>
+        </div>
+    </div></div>`
+}
+const homeView = () => (state.home.view ? homeDetailView() : homeMainView())
+
+function saveHome(deploy) {
+    const d = state.home.view
+    const start = new Date(`${d.startD}T${d.startT}`).getTime()
+    const end = new Date(`${d.endD}T${d.endT}`).getTime()
+    if (!(start < end)) return showAlert('편성 일시를 확인해 주세요.')
+    if (!d.bands.length) return showAlert('밴드를 추가해주세요.')
+    // 같은 POC·상단 메뉴 TAB 안에서는 편성 기간이 겹칠 수 없다(주간 스케줄에 한 줄로 그리기 때문).
+    if (schedules.some(s => s.id !== d.id && s.poc === d.poc && s.menu === d.menu && s.start < end && start < s.end)) return showAlert('같은 기간에 등록된 편성이 있습니다.\n편성 일시를 확인해 주세요.')
+    showConfirm(deploy ? '상용 배포 하시겠습니까?' : '저장하시겠습니까?', () => {
+        const { startD, startT, endD, endT, checked, ...rest } = d
+        const saved = { ...rest, start, end, deployed: deploy, updateDt: fmt(new Date()), updateId: 'demo_user' }
+        saved.bands.forEach((band, i) => { band.code ||= `BD${21000 + saved.bands.length * 10 + i}` })
+        if (d.id) schedules = schedules.map(s => (s.id === d.id ? saved : s))
+        else {
+            saved.id = ++scheduleSeq
+            saved.code = `HS${10000 + saved.id}`
+            schedules.push(saved)
+        }
+        // 저장한 편성이 보이도록 그 주로 옮긴다.
+        Object.assign(state.home, { view: null, week: mondayOf(start), menu: state.home.mode === 'schedule' ? saved.menu : state.home.menu })
+        renderFromTop()
+        showAlert(deploy ? '상용 배포 완료되었습니다.' : '저장되었습니다.')
+    })
+}
+function setDeploy(el, deployed) {
+    const s = schedules.find(item => item.id === Number(el.dataset.id))
+    showConfirm(`${deployed ? '상용 배포 하시겠습니까?' : '상용 취소 하시겠습니까?\n상용 중인 스케줄이 삭제됩니다.'}\n\n${homeRange(s)}`, () => {
+        s.deployed = deployed
+        render()
+        showAlert(deployed ? '상용 배포 완료되었습니다.' : '상용 취소 완료되었습니다.')
+    })
+}
+function applyHomeSearch() {
+    state.home.applied = { ...state.home.cond }
+    state.home.page = 1
+    render()
+}
+
+/* ================= 렌더 ================= */
+let renderedKey = ''
+// 상세 화면의 앵커 탭: 스크롤 위치에 맞춰 현재 영역을 표시한다.
+function spy() {
+    const panel = document.getElementById('panel')
+    const links = panel ? [...panel.querySelectorAll('[data-act="nav"]')] : []
+    if (!links.length) return
+    let current = links[0].dataset.link
+    links.forEach(link => {
+        const target = document.getElementById(link.dataset.link)
+        if (target && target.offsetTop - panel.scrollTop <= 160) current = link.dataset.link
+    })
+    if (panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 10 && panel.scrollTop > 0) current = links.at(-1).dataset.link
+    links.forEach(link => link.classList.toggle('active', link.dataset.link === current))
+}
+
+function render() {
+    // 다시 그리면 스크롤 영역이 새로 만들어지므로, 탭별 스크롤 위치를 기억했다가 되돌린다.
+    const before = document.getElementById('panel')
+    if (before && renderedKey) state.scroll[renderedKey] = before.scrollTop
+    switchSeq = 0
+    renderTop()
+    renderSide()
+    const content = document.getElementById('content')
+    const tab = state.tabs.find(t => t.key === state.active)
+    if (!tab) {
+        renderedKey = ''
+        content.innerHTML = `<div class="home-wrapper">
+            <div class="home-message"><div class="message-box">
+                <p class="message-title">미디어 백오피스<br>샘플 화면입니다.</p>
+                <p class="message">포트폴리오용 미리보기로, 모든 데이터는 가상입니다.<br>콘텐츠 › 채널 관리, 운영 › 홈 편성 관리 · 팝업 관리를 열어 볼 수 있습니다.</p>
+                <p class="sub-message">목록과 상세 화면을 직접 눌러 볼 수 있습니다.</p>
+            </div></div>
+            <div class="home-logo">${icon('play')}</div>
+        </div>`
+        return
+    }
+    content.innerHTML = `<section id="container">
+        <div class="menu-tabs"><div class="em-tabs boxed">
+            ${state.tabs.map(t => `<div class="em-tab-item${t.key === state.active ? ' active' : ''}" data-act="tab" data-key="${esc(t.key)}" title="${esc(t.name)}">
+                <div class="em-tab-data"><span>${esc(t.name)}</span><span class="cancel-button" data-act="tab-close" data-key="${esc(t.key)}"></span></div>
+            </div>`).join('')}
+        </div></div>
+        <div class="em-panel show" id="panel">${tab.key === 'list' ? listView() : tab.key === 'popup' ? popupView() : tab.key === 'home' ? homeView() : detailView(tab.key.slice(7))}</div>
+    </section>`
+    const panel = document.getElementById('panel')
+    panel.scrollTop = state.scroll[state.active] ?? 0
+    panel.onscroll = spy
+    renderedKey = state.active
+    spy()
+}
+
+// 화면이 통째로 바뀔 때(페이지 이동, 목록 ↔ 상세)는 맨 위에서 시작한다.
+function renderFromTop() {
+    state.scroll[state.active] = 0
+    renderedKey = ''
+    render()
+}
+
+/* ================= 동작 ================= */
+const sectionOf = el => cur().url.sections.find(section => section.no === Number(el.dataset.no))
+// 입력 요소가 값을 쓰는 대상 객체
+function scopeOf(el) {
+    switch (el.dataset.s) {
+        case 'cond': return state.cond
+        case 'pcond': return state.popup.cond
+        case 'hs': return state.home
+        case 'hcond': return state.home.cond
+        case 'hdraft': return state.home.view
+        case 'band': return state.home.view.bands[Number(el.dataset.i)]
+        case 'pop': return state.popup.view
+        case 'pinfo': return state.popup.view.pocInfo[el.dataset.p]
+        case 'pbtn': return state.popup.view.pocInfo[el.dataset.p].btn[el.dataset.b]
+        case 'draft': return cur().draft
+        case 'url': return cur().url
+        case 'res': return sectionOf(el).urls.find(u => u.cd === el.dataset.cd)
+        case 'still': return sectionOf(el).still
+        case 'preview': return sectionOf(el).preview
+    }
+}
+const pocSet = el => ({ show: cur().url.showPoc, ad: cur().url.adPoc })[el.dataset.t] ?? sectionOf(el).pocs
+
+function applySearch() {
+    state.applied = { ...state.cond }
+    state.page = 1
+    render()
+}
+function applyPopupSearch() {
+    state.popup.applied = { ...state.popup.cond }
+    state.popup.page = 1
+    render()
+}
+function addKeyword() {
+    const input = document.getElementById('kwInput')
+    const value = input?.value.trim()
+    if (!value) return
+    const { kwds } = cur().draft
+    if (!kwds.includes(value)) kwds.push(value)
+    render()
+    document.getElementById('kwInput')?.focus()
+}
+
+const actions = {
+    noop: () => {},
+    'preview-only': notInPreview,
+    home: () => { state.tabs = []; state.detail = {}; state.scroll = {}; state.active = ''; state.popup.view = null; state.home.view = null; render() },
+    top: el => { state.top = el.dataset.top; renderTop(); renderSide() },
+    logout: () => showConfirm('LOG OUT 하시겠습니까?', notInPreview),
+    fold: () => { state.fold = !state.fold; renderSide() },
+    tree: el => {
+        const id = el.dataset.group
+        state.expanded.has(id) ? state.expanded.delete(id) : state.expanded.add(id)
+        renderSide()
+    },
+    'menu-open': el => openTab({ ...TABS[el.dataset.key] }),
+    tab: el => { state.active = el.dataset.key; render() },
+    'tab-close': el => closeTab(el.dataset.key),
+    search: applySearch,
+    'search-reset': () => { state.cond = { ...EMPTY_COND }; render() },
+    'refresh-list': () => { state.page = 1; render() },
+    page: el => { ({ popup: state.popup, home: state.home }[el.dataset.target] ?? state).page = Number(el.dataset.page); renderFromTop() },
+    open: el => openDetail(el.dataset.cd),
+    nav: el => {
+        const panel = document.getElementById('panel')
+        const target = document.getElementById(el.dataset.link)
+        panel.scrollTo({ top: el.dataset.link === 'channelDetailInfo' ? 0 : target.offsetTop - 70, behavior: 'smooth' })
+    },
+    reload: () => { const d = cur(); state.detail[d.cd] = newDetail(findChannel(d.cd)); render() },
+    'reset-date': el => { const f = cur().draft; f[`${el.dataset.key}D`] = ''; f[`${el.dataset.key}T`] = ''; render() },
+    'kw-add': addKeyword,
+    'kw-del': el => { cur().draft.kwds.splice(Number(el.dataset.i), 1); render() },
+    'save-info': () => {
+        const d = cur()
+        const f = d.draft
+        if (!f.chNm.trim()) return showAlert('채널 명을 입력해 주세요.')
+        if (!/^\d{1,4}$/.test(f.ordNo)) return showAlert('최대 4자리 숫자만 입력할 수 있습니다.')
+        showConfirm('저장하시겠습니까?', () => {
+            const ch = findChannel(d.cd)
+            Object.assign(ch, { ...f, chNm: f.chNm.trim(), kwds: [...f.kwds], timeshift: Number(f.tsH) * 60 + Number(f.tsM), updDt: fmt(new Date()), updId: 'demo_user' })
+            d.draft = newDetail(ch).draft
+            state.tabs.find(tab => tab.key === state.active).name = `C-${ch.chNm}`
+            render()
+            showAlert('저장되었습니다.')
+        })
+    },
+    'save-url': () => {
+        const d = cur()
+        // 노출로 고른 POC는 어느 섹션에든 입력 POC로 들어 있고, 그 섹션에 사용 중인 URL이 있어야 한다.
+        const covered = poc => d.url.sections.some(section => section.pocs.has(poc) && section.urls.some(u => u.use && u.url.trim()))
+        if (![...d.url.showPoc].every(covered)) return showAlert('노출 선택한 POC의 URL이 입력되지 않았습니다.\nURL 입력이 필요한 POC를 확인해주세요.')
+        showConfirm('저장하시겠습니까?', () => {
+            findChannel(d.cd).pocs = [...d.url.showPoc]
+            render()
+            showAlert('저장되었습니다.')
+        })
+    },
+    'add-section': () => {
+        const { sections } = cur().url
+        sections.push(newSection(null, Math.max(...sections.map(section => section.no)) + 1, []))
+        render()
+    },
+    'del-section': el => showConfirm('섹션을 삭제하시겠습니까?', () => {
+        const { url } = cur()
+        url.sections = url.sections.filter(section => section.no !== Number(el.dataset.no))
+        render()
+    }),
+    'fold-section': el => { const section = sectionOf(el); section.fold = !section.fold; render() },
+    copy: el => {
+        const { url } = sectionOf(el).urls.find(u => u.cd === el.dataset.cd)
+        const done = () => showAlert('URL이 복사되었습니다.')
+        navigator.clipboard?.writeText(url).then(done, done) ?? done()
+    },
+    'popup-search': applyPopupSearch,
+    'popup-reset': () => { state.popup.cond = { ...POPUP_COND }; render() },
+    'popup-refresh': () => { state.popup.page = 1; render() },
+    'popup-open': el => { state.popup.view = popupDraft(popups.find(p => p.id === Number(el.dataset.id))); renderFromTop() },
+    'popup-regist': () => { state.popup.view = popupDraft(null); renderFromTop() },
+    'popup-cancel': () => { state.popup.view = null; renderFromTop() },
+    'popup-save': savePopup,
+    'popup-delete': () => showConfirm('삭제하시겠습니까?', () => {
+        popups = popups.filter(p => p.id !== state.popup.view.id)
+        state.popup.view = null
+        renderFromTop()
+        showAlert('정상적으로 삭제되었습니다.')
+    }),
+    'pimg-add': el => { const { images } = state.popup.view.pocInfo[el.dataset.p]; images.push({ orderNo: images.length + 1 }); render() },
+    'pimg-del': el => {
+        const info = state.popup.view.pocInfo[el.dataset.p]
+        info.images = info.images.filter(image => image.orderNo !== Number(el.dataset.no)).map((image, i) => ({ ...image, orderNo: i + 1 }))
+        render()
+    },
+    'home-toggle': el => {
+        const hs = state.home
+        hs.mode = el.dataset.v
+        // 스케줄은 상단 메뉴 TAB 하나만 볼 수 있어서, "전체"였다면 홈으로 바꾼다.
+        if (hs.mode === 'schedule' && !hs.menu) hs.menu = 'MAIN'
+        render()
+    },
+    'home-tab': el => { state.home.menu = el.dataset.menu; state.home.page = 1; render() },
+    'home-week': el => { state.home.week = addDays(state.home.week, Number(el.dataset.move)); render() },
+    'home-search': applyHomeSearch,
+    'home-reset': () => { state.home.cond = { ...HOME_COND }; render() },
+    'home-refresh': () => { state.home.page = 1; render() },
+    'home-open': el => { state.home.view = homeDraft(schedules.find(s => s.id === Number(el.dataset.id))); renderFromTop() },
+    'home-regist': () => { state.home.view = homeDraft(null); renderFromTop() },
+    'home-cancel': () => { state.home.view = null; renderFromTop() },
+    'home-save': el => saveHome(!!el.dataset.deploy),
+    'home-deploy': el => setDeploy(el, true),
+    'home-deploy-cancel': el => setDeploy(el, false),
+    'band-add': () => {
+        state.home.view.bands.push({ code: '', main: 'CURATION', sub: 'BASIC', title: '', items: [], moreYn: 'true', viewYn: 'true' })
+        render()
+        const panel = document.getElementById('panel')
+        panel.scrollTop = panel.scrollHeight
+    },
+    'band-delete': () => {
+        const d = state.home.view
+        if (!d.checked.length) return showAlert('삭제할 밴드를 선택해 주세요.')
+        showConfirm('선택한 밴드를 삭제하시겠습니까?', () => {
+            d.bands = d.bands.filter((_, i) => !d.checked.includes(i))
+            d.checked = []
+            render()
+        })
+    },
+    'band-all-delete': () => showConfirm('전체 밴드를 삭제하시겠습니까?', () => { Object.assign(state.home.view, { bands: [], checked: [] }); render() }),
+    'modal-ok': () => closeModal(true),
+    'modal-cancel': () => closeModal(false),
+}
+
+// "전체"가 있는 체크박스 목록: 전체를 누르면 모두 켜거나 끈다.
+const toggleList = (el, key, items) => {
+    const d = state.popup.view
+    if (el.dataset.v === 'all') d[key] = el.checked ? items.map(([value]) => value) : []
+    else d[key] = el.checked ? [...d[key], el.dataset.v] : d[key].filter(value => value !== el.dataset.v)
+}
+// 체크박스 묶음(POC) 변경
+const changes = {
+    'home-date': el => { if (el.value) state.home.week = mondayOf(new Date(`${el.value}T00:00`).getTime()) },
+    'band-check': el => {
+        const d = state.home.view
+        const i = Number(el.dataset.i)
+        d.checked = el.checked ? [...d.checked, i] : d.checked.filter(value => value !== i)
+    },
+    'band-check-all': el => { const d = state.home.view; d.checked = el.checked ? d.bands.map((_, i) => i) : [] },
+    // 편성 순서를 바꾸면 그 자리로 옮기고 나머지는 한 칸씩 밀린다.
+    'band-order': el => {
+        const d = state.home.view
+        const [band] = d.bands.splice(Number(el.dataset.i), 1)
+        d.bands.splice(Number(el.value) - 1, 0, band)
+        d.checked = []
+    },
+    'band-main': el => { const band = state.home.view.bands[Number(el.dataset.i)]; band.sub = Object.keys(BAND_TYPES[band.main][1] ?? {})[0] ?? '' },
+    'popup-poc': el => toggleList(el, 'pocList', POPUP_POCS),
+    'popup-pkg': el => toggleList(el, 'packageId', PACKAGES),
+    poc: el => { const set = pocSet(el); el.checked ? set.add(el.dataset.v) : set.delete(el.dataset.v) },
+    'poc-group': el => {
+        const set = pocSet(el)
+        POCS.filter(p => p.g === el.dataset.g).forEach(p => (el.checked ? set.add(p.v) : set.delete(p.v)))
+    },
+}
+
+document.addEventListener('click', event => {
+    const el = event.target.closest('[data-act]')
+    if (el) actions[el.dataset.act]?.(el)
+})
+
+// 입력값은 다시 그리지 않고 상태에만 담는다(입력 중 포커스 유지). data-r 이 붙은 항목만 바뀐 뒤 다시 그린다.
+const onInput = event => {
+    const el = event.target
+    if (el.dataset.f) scopeOf(el)[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value
+}
+document.addEventListener('input', onInput)
+document.addEventListener('change', event => {
+    const el = event.target
+    onInput(event)
+    if (el.dataset.ch) changes[el.dataset.ch](el)
+    if (el.dataset.ch || el.dataset.r !== undefined) render()
+})
+document.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target.dataset?.f === 'keywords') applySearch()
+    if (event.key === 'Enter' && event.target.dataset?.s === 'pcond') applyPopupSearch()
+    if (event.key === 'Enter' && event.target.dataset?.f === 'search' && event.target.dataset?.s === 'hcond') applyHomeSearch()
+    if (event.key === 'Enter' && event.target.id === 'kwInput') addKeyword()
+    if (event.key === 'Escape') closeModal(false)
+})
+
+renderShell()
+render()
+</script>
+</body>
+</html>
