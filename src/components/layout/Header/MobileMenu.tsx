@@ -1,4 +1,3 @@
-import BlockMark from '@/components/ui/BlockMark'
 import { CloseIcon, MailIcon, MenuIcon } from '@/components/ui/Icon'
 import { PROFILE } from '@/data/portfolio'
 import useMediaQuery from '@/hooks/useMediaQuery'
@@ -49,11 +48,8 @@ const MobileMenu = () => {
       </button>
 
       <dialog id={MOBILE_MENU_ID} ref={dialogRef} className="mobile-menu" aria-label="메뉴" onClose={() => setIsOpen(false)}>
-        {/* 로고와 닫기 버튼은 헤더의 로고·메뉴 버튼과 같은 자리에 둔다 */}
+        {/* 닫기 버튼은 헤더의 메뉴 버튼과 같은 자리에 둔다 */}
         <div className="mobile-menu__top">
-          <span className="mobile-menu__mark">
-            <BlockMark size={24} />
-          </span>
           <button type="button" className="mobile-menu__close" onClick={close}>
             <CloseIcon />
             <span className="visually-hidden">메뉴 닫기</span>

@@ -269,7 +269,15 @@ export const MORE_WORKS: MoreWork[] = [
     // 사용자가 보낸 설비 가동 현황·발주 접수 현황·가동률 화면(약 400px). 2배로 키우고 가장자리를 또렷하게 했다
     images: ['/images/works/lg-mold-monitoring-2.webp', '/images/works/lg-mold-monitoring-3.webp', '/images/works/lg-mold-monitoring-4.webp'],
   },
-  { title: 'KT Sat GNOC 운용지원시스템', company: '트리포스', year: '2016', tone: TONE.BUTTER_SOFT, imageUrl: '/images/works/kt-sat-gnoc.webp' },
+  {
+    title: 'KT Sat GNOC 운용지원시스템',
+    company: '트리포스',
+    year: '2016',
+    tone: TONE.BUTTER_SOFT,
+    imageUrl: '/images/works/kt-sat-gnoc.webp',
+    // 사용자가 보낸 VOC 상담 화면·대시보드(약 630px). 2배로 키우고 가장자리를 또렷하게 했다
+    images: ['/images/works/kt-sat-gnoc-2.webp', '/images/works/kt-sat-gnoc-3.webp'],
+  },
 ]
 
 /**

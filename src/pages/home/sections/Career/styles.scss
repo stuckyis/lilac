@@ -41,23 +41,27 @@ $marker-center-y: 10px;
     padding: 56px 0 40px;
   }
 
-  // 경력 수만큼 칸을 만든다. 칸 폭은 재직 개월 수에 비례한다(--career-columns, Timeline.tsx에서 넣음)
+  // 경력 수만큼 칸을 만든다. 첫 칸(초기 경력, 아카이브 버튼이 붙는 곳)은 좁게, 나머지는 같은 폭으로 둔다.
+  // 첫 칸의 최소 폭은 아카이브 펼침 버튼이 한 줄로 들어가는 폭이다
   &__timeline {
     position: relative;
     display: grid;
-    grid-template-columns: var(--career-columns);
+    grid-template-columns: minmax(260px, 2fr);
     grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-columns: minmax(0, 3fr);
     column-gap: 24px;
     list-style: none;
 
     // 블록을 잇는 선 (연민트 → 라일락 → 강조색)
+    // 마지막 블록 뒤 선이 앞 칸 선(칸 폭 + 칸 사이 24px)과 같은 길이로 보이게 오른쪽으로 40px 늘린다
+    // (칸 사이 24px + 지금 다니는 곳 블록이 커서 생기는 차이). 좁은 화면에서는 화면 끝에서 16px 띄운다
     &::before {
       content: '';
       position: absolute;
       top: calc(#{$marker-row} / 2 - 1px);
       left: 0;
-      right: 0;
+      // (100% - 100vw) / 2: 타임라인 오른쪽 끝에서 화면 끝까지의 거리(음수)
+      right: max(-40px, calc((100% - 100vw) / 2 + 16px));
       height: 2px;
       background: linear-gradient(90deg, $color-mint-100, $color-lilac-200, $color-accent);
     }
@@ -88,10 +92,8 @@ $marker-center-y: 10px;
     flex-direction: column;
     gap: 12px;
 
-    // 세로 타임라인: 재직 개월 수만큼 칸을 늘려 다음 블록까지의 선 길이로 보여준다 (내용이 더 길면 내용만큼)
     @include tablet {
       gap: 4px;
-      min-height: calc(var(--career-months) * 3px);
     }
   }
 
@@ -225,10 +227,12 @@ $marker-center-y: 10px;
   }
 }
 
+// 초기 경력 아카이브: 그 회사 칸(좁은 첫 칸) 아래에 붙는다
 .career-archive {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  margin-top: 8px;
 
   &__toggle {
     align-self: flex-start;
@@ -270,34 +274,24 @@ $marker-center-y: 10px;
     transform: rotate(180deg);
   }
 
+  // 칸이 좁아서 1열로 쌓는다
   &__list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 48px;
     border-top: 1px solid $color-line-200;
     list-style: none;
     animation: career-archive-in 0.3s $ease-soft;
-
-    // 1024px 미만: 1열
-    @include tablet {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
+  // 기간을 이름 위에 쌓는다
   &__item {
-    display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: 16px;
-    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 0;
     border-bottom: 1px solid $color-line-200;
     font-size: 15px;
+    line-height: 1.5;
 
-    // 768px 미만: 기간을 이름 위에 쌓는다 (모바일 시안)
     @include mobile {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
       padding: 12px 0;
       font-size: 14px;
     }
@@ -305,7 +299,7 @@ $marker-center-y: 10px;
 
   &__period {
     font-family: $font-mono;
-    font-size: 13px;
+    font-size: 12px;
     color: $color-muted;
 
     @include mobile {
