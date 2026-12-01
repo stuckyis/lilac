@@ -39,6 +39,10 @@ describe('Work', () => {
     }
     expect(countItems('담당 업무')).toBe(WORKS[0].tasks?.length ?? 0)
     expect(countItems('사용 기술')).toBe(WORKS[0].tags.length)
+    // 대표 화면은 눌러서 뷰어로 크게 본다. 추가 화면이 있으면 장 수를 함께 읽는다
+    const imageCount = 1 + (WORKS[0].images?.length ?? 0)
+    const viewerName = `${WORKS[0].title} 화면 크게 보기${imageCount > 1 ? ` (${imageCount}장)` : ''}`
+    expect(within(panel).getByRole('button', { name: viewerName })).toHaveAttribute('aria-haspopup', 'dialog')
   })
 
   it('PC 화면(탭)에서는 샘플 화면이 있는 작업에 "샘플 화면 보기" 링크를 보여줘야 합니다', async () => {
@@ -51,14 +55,24 @@ describe('Work', () => {
     expect(within(getPanel()).getByRole('link', { name: '샘플 화면 보기 (새 창에서 열림)' })).toHaveAttribute('href', WORKS[index].sampleUrl)
   })
 
-  it('제목에 마우스를 올리면 그 작업이 미리보기에 보여야 합니다', async () => {
+  it('제목에 마우스를 올리면 바로 그 작업이 미리보기에 보여야 합니다', async () => {
+    const user = userEvent.setup()
+    render(<Work />)
+
+    await user.hover(within(getTabs()[2]).getByText(WORKS[2].title))
+
+    expect(getTabs()[2]).toHaveAttribute('aria-selected', 'true')
+    expect(getPanel()).toHaveAttribute('aria-labelledby', getTabs()[2].id)
+  })
+
+  it('제목 밖(줄의 회사명 쪽)에 마우스를 올리면 작업이 바뀌지 않아야 합니다', async () => {
     const user = userEvent.setup()
     render(<Work />)
 
     await user.hover(getTabs()[2])
+    await user.hover(within(getTabs()[3]).getByText(WORKS[3].company))
 
-    expect(getTabs()[2]).toHaveAttribute('aria-selected', 'true')
-    expect(getPanel()).toHaveAttribute('aria-labelledby', getTabs()[2].id)
+    expect(getTabs()[0]).toHaveAttribute('aria-selected', 'true')
   })
 
   it('방향키와 Home·End로 고를 수 있고, 끝에서는 반대쪽으로 돌아야 합니다', async () => {
@@ -90,10 +104,15 @@ describe('Work', () => {
 
     expect(screen.getByRole('heading', { level: 3, name: '그 밖의 작업' })).toBeInTheDocument()
     MORE_WORKS.forEach(work => {
-      const title = screen.getByText(work.title)
+      // 뷰어 제목에도 같은 글자가 있어서 카드 제목(strong)만 찾는다
+      const title = screen.getByText(work.title, { selector: 'strong' })
       // 주소가 있는 카드만 링크다
       if (work.url) expect(title.closest('a')).toHaveAttribute('href', work.url)
       else expect(title.closest('a')).toBeNull()
+      // 링크가 아닌 카드는 썸네일을 눌러 뷰어로 크게 본다 (링크 안에는 버튼을 둘 수 없다)
+      const viewer = screen.queryByRole('button', { name: name => name.startsWith(`${work.title} 화면 크게 보기`) })
+      if (work.imageUrl && !work.url) expect(viewer).toBeInTheDocument()
+      else expect(viewer).toBeNull()
     })
   })
 })
@@ -108,7 +127,7 @@ describe('Work (1024px 미만)', () => {
     render(<Work />)
 
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
-    expect(screen.getByText('제목을 누르면 자세히 보입니다')).toBeInTheDocument()
+    expect(screen.getByText('프로젝트명을 눌러 상세 내용을 확인해 보세요')).toBeInTheDocument()
 
     const buttons = getAccordionButtons()
     expect(buttons).toHaveLength(WORKS.length)
@@ -165,7 +184,8 @@ describe('Work (1024px 미만)', () => {
     resize(1280)
     expect(getTabs()[3]).toHaveAttribute('aria-selected', 'true')
 
-    await user.hover(getTabs()[1])
+    // 마우스 올림은 제목에서만 작업을 고른다
+    await user.hover(within(getTabs()[1]).getByText(WORKS[1].title))
     resize(768)
     expect(getAccordionButtons()[1]).toHaveAttribute('aria-expanded', 'true')
   })

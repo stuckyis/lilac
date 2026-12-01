@@ -40,6 +40,14 @@ export const ArrowDownIcon = (props: IconProps) => (
   </LineIcon>
 )
 
+/** 위 화살표. 페이지 맨 위로 올라가는 버튼에 쓴다 */
+export const ArrowUpIcon = (props: IconProps) => (
+  <LineIcon {...props}>
+    <path d="M12 19V5" />
+    <path d="M6 11l6-6 6 6" />
+  </LineIcon>
+)
+
 /** GitHub 마크 (채운 모양, Octicons `mark-github`). 첫 화면 GitHub 링크에 쓴다 */
 export const GithubIcon = ({ size = 20, className }: IconProps) => (
   <svg className={className} width={size} height={size} viewBox="0 0 16 16" fill="currentColor" aria-hidden focusable="false">
@@ -95,5 +103,27 @@ export const CloseIcon = (props: IconProps) => (
 export const ChevronDownIcon = (props: IconProps) => (
   <LineIcon {...props}>
     <path d="M6 9l6 6 6-6" />
+  </LineIcon>
+)
+
+export const ChevronLeftIcon = (props: IconProps) => (
+  <LineIcon {...props}>
+    <path d="M15 6l-6 6 6 6" />
+  </LineIcon>
+)
+
+export const ChevronRightIcon = (props: IconProps) => (
+  <LineIcon {...props}>
+    <path d="M9 6l6 6-6 6" />
+  </LineIcon>
+)
+
+/** 네 모서리로 벌어지는 화살표. 이미지를 크게 보는 버튼에 쓴다 */
+export const ExpandIcon = (props: IconProps) => (
+  <LineIcon {...props}>
+    <path d="M14 4h6v6" />
+    <path d="M10 20H4v-6" />
+    <path d="M20 4l-6 6" />
+    <path d="M4 20l6-6" />
   </LineIcon>
 )

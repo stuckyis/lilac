@@ -72,8 +72,12 @@ export interface Work {
   tags: string[]
   /** 썸네일 바탕색 (대표 화면 캡처가 없을 때) */
   tone: Tone
-  /** 대표 화면 캡처 이미지 주소 */
+  /** 대표 화면 캡처 이미지 주소. 썸네일을 누르면 뷰어에서 크게 본다 */
   imageUrl?: string
+  /** 뷰어에서 대표 화면 다음에 넘겨 볼 화면 캡처 주소 */
+  images?: string[]
+  /** true면 뷰어에서 대표 화면(imageUrl)은 빼고 images만 보여준다. 썸네일 이미지가 뷰어로 크게 볼 만한 화면이 아닐 때 쓴다 */
+  viewerImagesOnly?: boolean
   /** 케이스 스터디 주소. 있을 때만 버튼을 보여준다 */
   caseUrl?: string
   /** 직접 눌러 볼 수 있는 샘플 화면 주소(public/samples/). 있을 때만 "샘플 화면 보기" 버튼을 보여준다 */
@@ -88,7 +92,10 @@ export interface MoreWork {
   company: string
   year: string
   tone: Tone
+  /** 화면 캡처 이미지 주소. 썸네일을 누르면 뷰어에서 크게 본다 (url이 있으면 카드가 링크라서 뷰어 없이 링크로 연다) */
   imageUrl?: string
+  /** 뷰어에서 첫 화면 다음에 넘겨 볼 화면 캡처 주소 */
+  images?: string[]
   /** 자세히 볼 주소. 있으면 카드 전체가 링크가 된다 */
   url?: string
 }

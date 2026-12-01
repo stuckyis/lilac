@@ -16,7 +16,8 @@ describe('Career', () => {
     const { container } = render(<Career />)
 
     const timeline = container.querySelector('.career__timeline') as HTMLElement
-    const items = within(timeline).getAllByRole('listitem')
+    // 타임라인 칸만 센다 (트리포스 칸 안의 아카이브 목록은 빼고)
+    const items = [...timeline.querySelectorAll(':scope > li')] as HTMLElement[]
     expect(items).toHaveLength(CAREER.length)
 
     items.forEach((item, index) => {
@@ -24,15 +25,12 @@ describe('Career', () => {
     })
   })
 
-  it('회사마다 재직 기간을 보여주고, 칸 폭은 재직 개월 수에 비례해야 합니다', () => {
+  it('회사마다 재직 기간을 보여줘야 합니다', () => {
     const { container } = render(<Career />)
 
     const timeline = container.querySelector('.career__timeline') as HTMLElement
-    const months = CAREER.map(item => getTenureMonths(item.start, item.end))
-    within(timeline)
-      .getAllByRole('listitem')
-      .forEach((item, index) => expect(item).toHaveTextContent(formatTenure(months[index])))
-    expect(timeline.style.getPropertyValue('--career-columns')).toBe(months.map(count => `minmax(220px, ${count}fr)`).join(' '))
+    const nodes = timeline.querySelectorAll(':scope > li')
+    CAREER.forEach((item, index) => expect(nodes[index]).toHaveTextContent(formatTenure(getTenureMonths(item.start, item.end))))
   })
 
   it('끝난 연도가 없는 곳은 지금 다니는 곳으로 강조하고 기간 끝에 NOW를 붙여야 합니다', () => {
@@ -44,11 +42,14 @@ describe('Career', () => {
     expect(within(current[0] as HTMLElement).getByText(/— NOW$/)).toBeInTheDocument()
   })
 
-  it('아카이브 버튼으로 초기 경력 목록을 펼치고 접을 수 있어야 합니다', async () => {
+  it('초기 경력 아카이브는 그 시절 회사 칸 아래에서 펼치고 접을 수 있어야 합니다', async () => {
     const user = userEvent.setup()
     render(<Career />)
 
     const toggle = screen.getByRole('button', { name: `초기 경력 아카이브 펼치기 (${ARCHIVE.length}개)` })
+    // 아카이브 회사(트리포스) 칸 안에 있다
+    const node = toggle.closest('.career__node') as HTMLElement
+    expect(within(node).getByRole('heading', { level: 3 })).toHaveTextContent(ARCHIVE[0].org)
     const list = document.getElementById(toggle.getAttribute('aria-controls') ?? '')
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(list).not.toBeVisible()

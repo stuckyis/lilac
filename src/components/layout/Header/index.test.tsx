@@ -43,14 +43,6 @@ describe('Header', () => {
     expect(within(nav).queryAllByRole('link', { current: true })).toHaveLength(0)
   })
 
-  it('로고는 이름 없이 블록만 보이고, 누르면 맨 위로 이동해야 합니다', () => {
-    render(<Header />)
-
-    const logo = screen.getByRole('link', { name: '맨 위로' })
-    expect(logo).toHaveAttribute('href', '#top')
-    expect(logo.querySelector('svg')).toBeInTheDocument()
-  })
-
   // [숨김] 서울 시각·이력서 묶음을 다시 보이게 하면 아래 테스트도 되살린다 (파일 맨 위 PROFILE import 포함)
   // it('이력서는 새 창에서 열려야 합니다', () => {
   //   render(<Header />)

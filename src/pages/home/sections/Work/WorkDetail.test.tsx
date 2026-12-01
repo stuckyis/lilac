@@ -1,6 +1,6 @@
 import type { Work } from '@/data/type'
 import { TONE } from '@/data/const'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import WorkDetail from './WorkDetail'
 
@@ -78,6 +78,24 @@ describe('WorkDetail', () => {
     expect(site).toHaveAttribute('href', 'https://example.com/')
     expect(site).toHaveAttribute('target', '_blank')
     expect(site).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('대표 화면이 있으면 누르면 뷰어로 크게 보고, 추가 화면은 대표 화면 다음에 넘겨 봐야 합니다', () => {
+    render(<WorkDetail work={{ ...MINIMAL_WORK, imageUrl: '/thumb.webp', images: ['/a.webp', '/b.webp'] }} />)
+
+    fireEvent.click(screen.getByRole('button', { name: '최소 작업 화면 크게 보기 (3장)' }))
+
+    const images = within(screen.getByRole('dialog', { name: '최소 작업 화면' })).getAllByRole('img')
+    expect(images.map(img => img.getAttribute('src'))).toEqual(['/thumb.webp', '/a.webp', '/b.webp'])
+  })
+
+  it('viewerImagesOnly면 뷰어에서 대표 화면을 빼고 추가 화면만 보여줘야 합니다', () => {
+    render(<WorkDetail work={{ ...MINIMAL_WORK, imageUrl: '/thumb.webp', images: ['/a.webp', '/b.webp'], viewerImagesOnly: true }} />)
+
+    fireEvent.click(screen.getByRole('button', { name: '최소 작업 화면 크게 보기 (2장)' }))
+
+    const images = within(screen.getByRole('dialog', { name: '최소 작업 화면' })).getAllByRole('img')
+    expect(images.map(img => img.getAttribute('src'))).toEqual(['/a.webp', '/b.webp'])
   })
 
   it('사용 기술이 비어 있으면 기술 목록을 그리지 않아야 합니다', () => {

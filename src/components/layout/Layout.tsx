@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router'
 import Header from './Header'
+import ScrollTopButton from './ScrollTopButton'
 import './Layout.scss'
 
 const Layout = () => {
@@ -16,6 +17,8 @@ const Layout = () => {
       <main id="main" className="main-content" tabIndex={-1}>
         <Outlet />
       </main>
+
+      <ScrollTopButton />
     </div>
   )
 }

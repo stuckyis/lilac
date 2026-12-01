@@ -9,7 +9,9 @@
   - 이 파일 하나로 동작한다. Tailwind(Play CDN)·글꼴(Noto Sans KR)·아이콘(Phosphor)만 CDN 에서 받는다.
   - 서비스명·로고·도메인은 쓰지 않았다. 채팅·참여자 수·공지는 전부 가상 데이터다.
   - 쿼리스트링 darkmode 값이 true 면 다크 모드로 시작한다.
-  - 샘플 영상: Big Buck Bunny (c) Blender Foundation, CC BY 3.0 — https://peach.blender.org
+  - 쿼리스트링 mode 값이 replay 면 재방송, vod 면 VOD 화면이다. 둘 다 채팅이 없다.
+    재방송도 라이브 방송이라 진행바가 라이브처럼 끝까지 차 있고 되감기를 막는다. VOD는 진행바로 옮겨 보며 끝나면 다시보기 버튼이 뜬다.
+  - 샘플 영상: Big Buck Bunny (c) Blender Foundation, CC BY 3.0 — https://peach.blender.org (위키미디어 공용의 720p WebM을 쓴다)
   - 아이콘: Phosphor Icons (MIT License)
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -92,24 +94,24 @@
     <div class="overflow-hidden lg:grid lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)] lg:place-items-center">
       <div class="flex w-full min-w-0 flex-col gap-3 lg:h-full lg:max-w-[1190px] lg:gap-4">
 
-        <!-- 헤더바 — 과목 · 학년 · 제목 / 우측 LIVE 패널 + 하단 레드 라인 -->
+        <!-- 헤더바 — 과목 · 학년 · 제목 / 우측 LIVE 패널 + 하단 레드 라인. 재방송·VOD는 학년 없이 과목 · 제목 -->
         <div id="liveHeader" class="mt-5 flex max-w-[calc(100%-24px)] shrink-0 items-center gap-2.5 border-b-[3px] border-live-red pb-2 tracking-tighter [@media(max-height:500px)]:hidden">
           <i class="ph-fill ph-book-open-text shrink-0 text-[18px] text-live-red lg:text-[28px]"></i>
           <span class="shrink-0 text-lg font-extrabold text-[#f3000c] lg:text-[28px]">수학</span>
+          <span data-live-only class="mx-1 h-5 w-[3px] shrink-0 rounded-sm bg-[#b5b5b5] dark:bg-gray-600"></span>
+          <span data-live-only class="shrink-0 text-base font-bold text-[#656565] dark:text-gray-400 lg:text-2xl">중2학년</span>
           <span class="mx-1 h-5 w-[3px] shrink-0 rounded-sm bg-[#b5b5b5] dark:bg-gray-600"></span>
-          <span class="shrink-0 text-base font-bold text-[#656565] dark:text-gray-400 lg:text-2xl">중2학년</span>
-          <span class="mx-1 h-5 w-[3px] shrink-0 rounded-sm bg-[#b5b5b5] dark:bg-gray-600"></span>
-          <span class="truncate text-base font-extrabold text-[#080808] dark:text-white lg:text-2xl">일차함수와 그래프 완전 정복</span>
+          <span id="lectureTitle" class="truncate text-base font-extrabold text-[#080808] dark:text-white lg:text-2xl">일차함수와 그래프 완전 정복</span>
 
           <div class="-mb-[11px] ml-auto mr-[-22px] flex shrink-0 self-stretch pl-20 max-lg:hidden">
             <div class="relative flex items-center gap-2.5 whitespace-nowrap rounded-r-full bg-live-red pl-14 pr-5 text-lg tracking-normal text-white">
               <span aria-hidden="true" class="absolute inset-y-0 -left-[54px] h-[calc(100%-3px)] w-[50px] origin-bottom -skew-x-[43deg] bg-[#ffc7c9]"></span>
               <span aria-hidden="true" class="absolute inset-y-0 -left-[17px] h-[calc(100%-3px)] w-[42px] origin-bottom -skew-x-[43deg] bg-[#ff777d]"></span>
               <span class="relative flex items-center gap-1.5 pl-5 font-extrabold">
-                <span class="size-2.5 rounded-full bg-white"></span>LIVE
+                <span class="size-2.5 rounded-full bg-white"></span><span id="modeLabel">LIVE</span>
               </span>
-              <span class="relative h-4 w-[3px] bg-white/55"></span>
-              <span class="relative flex items-center gap-1.5 font-bold">
+              <span data-live-only class="relative h-4 w-[3px] bg-white/55"></span>
+              <span data-live-only class="relative flex items-center gap-1.5 font-bold">
                 <i class="ph-fill ph-user text-[0.85em]"></i>
                 <span data-count>0</span><span class="text-[0.63em]">명</span>
               </span>
@@ -121,11 +123,15 @@
         <div class="flex items-center justify-center lg:min-h-0 lg:flex-1">
           <div class="relative aspect-[16/9] w-full max-w-full overflow-hidden rounded-2xl bg-black lg:h-full lg:w-auto">
             <video id="video" class="absolute inset-0 h-full w-full object-contain" autoplay muted loop playsinline preload="auto"
-              src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"></video>
+              src="https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.720p.vp9.webm"></video>
             <!-- 영상 로드 실패 시 대체 화면 -->
             <div id="videoFallback" class="absolute inset-0 hidden place-items-center bg-gradient-to-br from-[#2b2f42] to-[#181b2d] text-center text-white">
               <div><i class="ph-fill ph-play-circle text-5xl opacity-70"></i><p class="mt-2 text-sm opacity-70">샘플 영상</p></div>
             </div>
+            <!-- VOD가 끝나면 영상을 덮는 다시보기 버튼 -->
+            <button id="againBtn" type="button" class="absolute inset-0 hidden place-items-center bg-black/55 text-white">
+              <span class="flex flex-col items-center gap-2"><i class="ph-bold ph-arrow-counter-clockwise text-5xl"></i><span class="text-base font-bold">다시보기</span></span>
+            </button>
             <span class="pointer-events-none absolute bottom-1.5 right-2.5 text-[10px] text-white/50">Big Buck Bunny © Blender Foundation · CC BY</span>
           </div>
         </div>
@@ -133,11 +139,12 @@
         <!-- 커스텀 컨트롤 — 모바일·저높이 시 숨김(모바일은 영상 기본 컨트롤) -->
         <div class="max-lg:hidden [@media(max-height:500px)]:hidden">
           <div id="controls" class="mb-[30px] mt-[-20px] shrink-0 px-1 pt-4">
-            <!-- 진행바 — 라이브는 끝(100%) 고정 -->
-            <div class="relative h-2 w-full">
+            <!-- 진행바 — 라이브·재방송은 끝(100%) 고정, VOD는 재생 위치이고 끌어서 옮긴다 -->
+            <div id="progress" class="relative h-2 w-full">
               <div class="absolute inset-0 overflow-hidden rounded-full bg-[#e9e9e9] dark:bg-dark-track">
-                <div class="h-full w-full rounded-full bg-live-red"></div>
+                <div id="progressFill" class="h-full w-full rounded-full bg-live-red"></div>
               </div>
+              <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="재생 위치" class="absolute inset-x-0 -inset-y-2 hidden w-full cursor-pointer opacity-0">
             </div>
 
             <div class="mt-4 flex items-center gap-3 text-[#111] dark:text-gray-100">
@@ -349,7 +356,7 @@
     const s = Math.floor((Date.now() - LIVE_STARTED_AT) / 1000)
     $('elapsed').textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`
   }
-  setInterval(tickElapsed, 1000)
+  const elapsedTimer = setInterval(tickElapsed, 1000)
   tickElapsed()
 
   // 참여자 수 — 5초마다 조금씩 오르내린다.
@@ -389,6 +396,56 @@
     setTimeout(() => $('closedScreen').classList.replace('hidden', 'grid'), 100)
   }
   $('reenterBtn').onclick = () => location.reload()
+
+  // ───────── 시청 모드 — 쿼리스트링 mode 값: replay(재방송)·vod(VOD), 없으면 라이브 ─────────
+  const MODE = { replay: 'replay', vod: 'vod' }[new URLSearchParams(location.search).get('mode')] || 'live'
+  if (MODE !== 'live') {
+    const isVod = MODE === 'vod'
+    document.title = `${isVod ? 'VOD' : '재방송'} 시청 화면 미리보기`
+    $('modeLabel').textContent = isVod ? 'VOD' : 'REPLAY'
+    if (!isVod) $('lectureTitle').textContent = `[재방송] ${$('lectureTitle').textContent}`
+    // 학년과 참여자 수는 라이브에만 있다
+    document.querySelectorAll('[data-live-only]').forEach((el) => el.remove())
+    // 채팅이 없으므로 접은 모양으로 두고, 다시 펼치는 버튼도 숨긴다
+    setChatActive(false)
+    $('chatCol').classList.add('hidden')
+    $('expandBtn').classList.add('!hidden')
+    video.loop = false
+    clearInterval(elapsedTimer)
+
+    // 시간은 재생 위치 ("분:초 / 분:초"). 진행바는 VOD만 재생 위치를 따르고, 재방송은 라이브 방송이라 라이브처럼 끝까지 차 있다
+    const fmt = (t) => {
+      const s = Math.floor(Number.isFinite(t) ? t : 0)
+      return `${pad(Math.floor(s / 60))}:${pad(s % 60)}`
+    }
+    const syncProgress = () => {
+      if (isVod) {
+        const ratio = video.duration ? video.currentTime / video.duration : 0
+        $('progressFill').style.width = `${ratio * 100}%`
+        $('seek').value = Math.round(ratio * 1000)
+      }
+      $('elapsed').textContent = `${fmt(video.currentTime)} / ${fmt(video.duration)}`
+    }
+    video.addEventListener('timeupdate', syncProgress)
+    video.addEventListener('loadedmetadata', syncProgress)
+    syncProgress()
+    const onMetadata = (fn) => (video.readyState >= 1 ? fn() : video.addEventListener('loadedmetadata', fn, { once: true }))
+
+    if (isVod) {
+      $('seek').classList.remove('hidden')
+      $('progress').classList.add('cursor-pointer')
+      $('seek').oninput = (e) => { if (video.duration) video.currentTime = (e.target.value / 1000) * video.duration }
+      video.addEventListener('ended', () => $('againBtn').classList.replace('hidden', 'grid'))
+      video.addEventListener('play', () => $('againBtn').classList.replace('grid', 'hidden'))
+      $('againBtn').onclick = () => { video.currentTime = 0; video.play() }
+    } else {
+      // 재방송은 방송처럼 흘러간다. 시작한 지 3분 12초 지난 곳부터 틀고, 기본 컨트롤(좁은 화면)로 옮겨도 제자리로 되돌린다
+      let allowed = 0
+      onMetadata(() => { video.currentTime = allowed = 192 })
+      video.addEventListener('timeupdate', () => { if (!video.seeking) allowed = video.currentTime })
+      video.addEventListener('seeking', () => { if (Math.abs(video.currentTime - allowed) > 1) video.currentTime = allowed })
+    }
+  }
 
   // ───────── 공지 카드 ─────────
   const NOTICE_TEXT = '안녕하세요 여러분~ 오늘은 일차함수의 그래프를 함께 그려볼 거예요!\n궁금한 점은 언제든 채팅으로 물어보세요 :)'

@@ -1,3 +1,4 @@
+import ImageViewer from '@/components/ui/ImageViewer'
 import { MORE_WORKS } from '@/data/portfolio'
 import type { MoreWork as MoreWorkItem } from '@/data/type'
 import { reveal } from '@/utils/reveal'
@@ -7,8 +8,13 @@ const MoreWorkCard = ({ work }: { work: MoreWorkItem }) => {
   const content = (
     <>
       <div className={clsx('more-work__thumb', `more-work__thumb--${work.tone}`)}>
-        {work.imageUrl ? (
+        {work.imageUrl && work.url ? (
           <img className="more-work__image" src={work.imageUrl} alt="" loading="lazy" decoding="async" />
+        ) : work.imageUrl ? (
+          // 링크 카드가 아니면 썸네일을 누를 때 뷰어로 크게 본다 (링크 안에는 버튼을 둘 수 없다)
+          <ImageViewer title={work.title} images={[work.imageUrl, ...(work.images ?? [])]}>
+            <img className="more-work__image" src={work.imageUrl} alt="" loading="lazy" decoding="async" />
+          </ImageViewer>
         ) : (
           <span aria-hidden>[작업 화면]</span>
         )}

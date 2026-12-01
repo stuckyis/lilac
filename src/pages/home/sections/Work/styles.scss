@@ -67,15 +67,30 @@
   }
 
   // 고르지 않은 제목은 흐리게. 시안의 투명도 45%는 대비가 2.8:1이라 3.6:1인 $color-faded를 쓴다
+  // 칸은 글자 폭만큼만 차지하고(justify-self), 마우스 올림(작업 고르기) 영역은 ::before로 글자 둘레만큼 넓힌다.
+  // 줄 전체가 아니라서 회사명 쪽과 그 오른쪽 빈 곳에서는 바뀌지 않는다
   &__tab-title {
+    position: relative;
+    justify-self: start;
     font-size: 36px;
     font-weight: $font-weight-bold;
     line-height: 1.25;
     letter-spacing: -0.03em;
     color: $color-faded;
+
+    // 보이지 않는 마우스 영역 (레이아웃은 그대로): 위아래는 줄 여백(26px) 안쪽 거의 전부,
+    // 왼쪽은 번호 칸(56px)과 칸 사이(16px)까지, 오른쪽은 글자 끝에서 80px
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -24px -80px -24px -72px;
+    }
   }
 
+  // 좁은 폭에서 제목의 넓힌 마우스 영역이 회사명까지 닿아도, 회사명이 위에 있어서 회사명에 올리면 바뀌지 않는다
   &__tab-meta {
+    position: relative;
+    z-index: 1;
     font-size: 15px;
     color: $color-muted;
     white-space: nowrap;
